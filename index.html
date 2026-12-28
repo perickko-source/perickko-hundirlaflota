@@ -45,6 +45,54 @@
     z-index: 100;
   }
 
+  /* Marcador de victorias */
+  #marcador {
+    position: fixed;
+    top: 15px;
+    left: 15px;
+    background: rgba(0,0,0,0.4);
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 16px;
+    font-weight: bold;
+    color: #f1c40f;
+    z-index: 100;
+    display: none;
+  }
+
+  /* Pantalla de sala */
+  #pantallaSala {
+    max-width: 500px;
+    margin: 60px auto;
+    padding: 30px;
+    background: rgba(0,0,0,0.25);
+    border-radius: 12px;
+  }
+  #pantallaSala h1 { font-size: 32px; margin-bottom: 30px; }
+  #btnCrear { font-size: 20px; padding: 16px 32px; width: 100%; margin: 10px 0; }
+  #zonaEnlace {
+    margin-top: 20px;
+    padding: 15px;
+    background: rgba(0,0,0,0.3);
+    border-radius: 8px;
+    display: none;
+  }
+  #zonaEnlace.visible { display: block; }
+  #enlaceSala {
+    word-break: break-all;
+    color: #f1c40f;
+    font-size: 14px;
+    margin: 10px 0;
+    padding: 10px;
+    background: rgba(0,0,0,0.4);
+    border-radius: 6px;
+    user-select: all;
+  }
+  #btnCopiar { background: #27ae60; font-size: 16px; }
+  #btnCopiar.copiado { background: #2ecc71; }
+  #estadoMenu { color: #bdc3c7; font-style: italic; margin-top: 10px; }
+
+  /* Tableros */
   .tablero {
     display: grid;
     grid-template-columns: repeat(10, 32px);
@@ -66,15 +114,11 @@
   .celda.tocado { background: #e74c3c; }
   .celda.disparar:hover { background: #f39c12; cursor: crosshair; }
 
+  /* Colocación */
   #panelBarcos { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 10px 0; max-width: 600px; margin-left: auto; margin-right: auto; }
   .barco-item {
-    display: flex;
-    gap: 2px;
-    padding: 6px;
-    background: #1e3a5f;
-    border: 2px solid transparent;
-    border-radius: 6px;
-    cursor: pointer;
+    display: flex; gap: 2px; padding: 6px; background: #1e3a5f;
+    border: 2px solid transparent; border-radius: 6px; cursor: pointer;
   }
   .barco-item:hover:not(.colocado) { border-color: #f39c12; }
   .barco-item.seleccionado { border-color: #f1c40f; background: #2c5282; }
@@ -82,42 +126,21 @@
   .barco-celda { width: 18px; height: 18px; background: #7f8c8d; border-radius: 2px; }
   .controles-colocacion { margin: 10px 0; }
 
-  #zonaJuego {
-    display: flex;
-    justify-content: center;
-    gap: 20px;
-    flex-wrap: wrap;
-    margin-top: 20px;
-  }
+  /* Juego */
+  #zonaJuego { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-top: 20px; }
   #columnaTableros { display: flex; gap: 30px; flex-wrap: wrap; justify-content: center; }
   .bloque-tablero { background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px; }
 
+  /* Chat */
   #columnaChat {
-    width: 280px;
-    background: rgba(0,0,0,0.3);
-    border-radius: 8px;
-    padding: 10px;
-    display: flex;
-    flex-direction: column;
-    max-height: 700px;
+    width: 280px; background: rgba(0,0,0,0.3); border-radius: 8px; padding: 10px;
+    display: flex; flex-direction: column; max-height: 700px;
   }
   #chatMensajes {
-    flex: 1;
-    overflow-y: auto;
-    background: #0a1929;
-    border-radius: 6px;
-    padding: 8px;
-    min-height: 300px;
-    max-height: 500px;
-    text-align: left;
+    flex: 1; overflow-y: auto; background: #0a1929; border-radius: 6px;
+    padding: 8px; min-height: 300px; max-height: 500px; text-align: left;
   }
-  .mensaje {
-    margin: 4px 0;
-    padding: 6px 10px;
-    border-radius: 6px;
-    font-size: 14px;
-    word-wrap: break-word;
-  }
+  .mensaje { margin: 4px 0; padding: 6px 10px; border-radius: 6px; font-size: 14px; word-wrap: break-word; }
   .mensaje.yo { background: #2c5282; text-align: right; }
   .mensaje.rival { background: #4a5568; text-align: left; }
   .mensaje.sistema { background: transparent; color: #f1c40f; font-style: italic; text-align: center; font-size: 12px; }
@@ -125,6 +148,22 @@
   #chatInput { display: flex; gap: 4px; margin-top: 8px; }
   #chatInput input { flex: 1; margin: 0; padding: 8px; }
   #chatInput button { margin: 0; padding: 8px 12px; }
+
+  /* Zona de Revancha */
+  #zonaRevancha {
+    display: none;
+    margin-top: 20px;
+    padding: 20px;
+    background: rgba(0,0,0,0.4);
+    border-radius: 12px;
+    max-width: 400px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  #zonaRevancha.visible { display: block; }
+  #btnPedirRevancha { background: #8e44ad; font-size: 18px; padding: 12px 24px; }
+  #btnAceptarRevancha { background: #27ae60; font-size: 16px; }
+  #btnRechazarRevancha { background: #c0392b; font-size: 16px; }
 
   #log { font-size: 18px; min-height: 24px; color: #f1c40f; }
   #barcosRestantes { font-size: 14px; color: #bdc3c7; }
@@ -139,6 +178,7 @@
 <body>
 
 <button id="btnMute" title="Silenciar/Activar sonido">🔊</button>
+<div id="marcador">🏆 Victorias: <span id="contadorVictorias">0</span></div>
 
 <div id="pantallaNombre">
   <h1>⚓ Hundir la Flota Online</h1>
@@ -150,13 +190,12 @@
 <div id="pantallaSala" style="display:none;">
   <h1>⚓ Hola, <span id="nombreJugador"></span></h1>
   <button id="btnCrear">🆕 Crear partida</button>
-  <div id="zonaUnirse">
-    <p>— o únete a una partida —</p>
-    <input id="inputSala" placeholder="ID de sala">
-    <button id="btnUnirse">🔗 Unirse</button>
+  <div id="zonaEnlace">
+    <p style="color:#bdc3c7;">Comparte este enlace con tu rival:</p>
+    <div id="enlaceSala"></div>
+    <button id="btnCopiar">📋 Copiar enlace</button>
+    <p id="estadoMenu"></p>
   </div>
-  <p id="estadoMenu"></p>
-  <p id="enlaceSala"></p>
 </div>
 
 <div id="pantallaColocacion" style="display:none;">
@@ -197,11 +236,26 @@
   </div>
   <p id="log"></p>
   <p id="barcosRestantes"></p>
+  
+  <!-- Zona de Revancha -->
+  <div id="zonaRevancha">
+    <div id="contenedorPerdedor" style="display:none;">
+      <p>💀 Has perdido la partida...</p>
+      <button id="btnPedirRevancha">🔄 Pedir revancha</button>
+    </div>
+    <div id="contenedorGanador" style="display:none;">
+      <p id="msgRevancha">⏳ Esperando a que el rival pida revancha...</p>
+      <div id="botonesRevanchaGanador" style="display:none;">
+        <button id="btnAceptarRevancha">✅ Aceptar revancha</button>
+        <button id="btnRechazarRevancha">❌ Rechazar</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
 // ============================================================
-// 🎵 MÓDULO DE SONIDOS (Web Audio API - todo sintético)
+// 🎵 MÓDULO DE SONIDOS
 // ============================================================
 const Sonido = (() => {
   let ctx = null;
@@ -209,9 +263,8 @@ const Sonido = (() => {
 
   function init() {
     if (!ctx) {
-      try {
-        ctx = new (window.AudioContext || window.webkitAudioContext)();
-      } catch(e) { console.warn('Audio no soportado'); }
+      try { ctx = new (window.AudioContext || window.webkitAudioContext)(); }
+      catch(e) { console.warn('Audio no soportado'); }
     }
     if (ctx && ctx.state === 'suspended') ctx.resume();
   }
@@ -251,88 +304,29 @@ const Sonido = (() => {
 
   return {
     init,
-    toggleMute() {
-      muted = !muted;
-      return muted;
-    },
+    toggleMute() { muted = !muted; return muted; },
     isMuted() { return muted; },
 
-    colocar() {
-      init();
-      tono(880, 0.1, 'square', 0.2);
-      tono(1320, 0.1, 'square', 0.15, 0.05);
-    },
-
-    rotar() {
-      init();
-      tono(600, 0.06, 'triangle', 0.2);
-      tono(800, 0.06, 'triangle', 0.2, 0.07);
-    },
-
-    error() {
-      init();
-      tono(150, 0.2, 'sawtooth', 0.2);
-    },
-
-    disparo() {
-      init();
-      ruido(0.15, 0.15);
-      tono(400, 0.05, 'square', 0.2);
-      tono(200, 0.1, 'square', 0.15, 0.05);
-    },
-
-    impacto() {
-      init();
-      ruido(0.4, 0.3);
-      tono(120, 0.3, 'sawtooth', 0.25);
-      tono(80, 0.4, 'sawtooth', 0.2, 0.1);
-    },
-
-    agua() {
-      init();
-      ruido(0.2, 0.15);
-      tono(600, 0.1, 'sine', 0.15);
-      tono(900, 0.15, 'sine', 0.1, 0.05);
-    },
-
-    victoria() {
-      init();
-      const notas = [523, 659, 784, 1047, 1319];
-      notas.forEach((n, i) => tono(n, 0.2, 'triangle', 0.25, i * 0.12));
-    },
-
-    derrota() {
-      init();
-      const notas = [784, 659, 523, 392, 262];
-      notas.forEach((n, i) => tono(n, 0.3, 'sine', 0.25, i * 0.2));
-    },
-
-    chat() {
-      init();
-      tono(1200, 0.05, 'sine', 0.15);
-      tono(1600, 0.05, 'sine', 0.12, 0.05);
-    },
-
-    conexion() {
-      init();
-      tono(800, 0.1, 'sine', 0.2);
-      tono(1200, 0.15, 'sine', 0.2, 0.1);
-    },
-
-    inicio() {
-      init();
-      tono(523, 0.1, 'triangle', 0.2);
-      tono(659, 0.1, 'triangle', 0.2, 0.1);
-      tono(784, 0.2, 'triangle', 0.25, 0.2);
-    }
+    colocar() { init(); tono(880, 0.1, 'square', 0.2); tono(1320, 0.1, 'square', 0.15, 0.05); },
+    rotar() { init(); tono(600, 0.06, 'triangle', 0.2); tono(800, 0.06, 'triangle', 0.2, 0.07); },
+    error() { init(); tono(150, 0.2, 'sawtooth', 0.2); },
+    disparo() { init(); ruido(0.15, 0.15); tono(400, 0.05, 'square', 0.2); tono(200, 0.1, 'square', 0.15, 0.05); },
+    impacto() { init(); ruido(0.4, 0.3); tono(120, 0.3, 'sawtooth', 0.25); tono(80, 0.4, 'sawtooth', 0.2, 0.1); },
+    agua() { init(); ruido(0.2, 0.15); tono(600, 0.1, 'sine', 0.15); tono(900, 0.15, 'sine', 0.1, 0.05); },
+    victoria() { init(); [523, 659, 784, 1047, 1319].forEach((n, i) => tono(n, 0.2, 'triangle', 0.25, i * 0.12)); },
+    derrota() { init(); [784, 659, 523, 392, 262].forEach((n, i) => tono(n, 0.3, 'sine', 0.25, i * 0.2)); },
+    chat() { init(); tono(1200, 0.05, 'sine', 0.15); tono(1600, 0.05, 'sine', 0.12, 0.05); },
+    conexion() { init(); tono(800, 0.1, 'sine', 0.2); tono(1200, 0.15, 'sine', 0.2, 0.1); },
+    inicio() { init(); tono(523, 0.1, 'triangle', 0.2); tono(659, 0.1, 'triangle', 0.2, 0.1); tono(784, 0.2, 'triangle', 0.25, 0.2); },
+    copiado() { init(); tono(1000, 0.08, 'sine', 0.2); tono(1500, 0.1, 'sine', 0.2, 0.08); },
+    revancha() { init(); tono(600, 0.1, 'triangle', 0.2); tono(800, 0.1, 'triangle', 0.2, 0.1); tono(1000, 0.15, 'triangle', 0.25, 0.2); }
   };
 })();
 
 // ============================================================
-// 🎮 CONFIGURACIÓN DEL JUEGO
+// 🎮 CONFIGURACIÓN
 // ============================================================
 const TAM = 10;
-// Nueva flota: 1×4, 2×3, 3×2, 4×1 = 20 casillas totales
 const BARCOS = [4, 3, 3, 2, 2, 2, 1, 1, 1, 1];
 const TOTAL_CASILLAS_BARCO = BARCOS.reduce((a, b) => a + b, 0);
 
@@ -353,6 +347,7 @@ let disparosRecibidos = [];
 let disparosHechos = [];
 let esMiTurno = false;
 let partidaIniciada = false;
+let enlaceGenerado = '';
 
 // ============================================================
 // 🔊 BOTÓN MUTE
@@ -363,6 +358,25 @@ document.getElementById('btnMute').onclick = () => {
 };
 
 // ============================================================
+// 🏆 MARCADOR
+// ============================================================
+function actualizarMarcador() {
+  try {
+    const v = localStorage.getItem('victorias_' + miNombre) || 0;
+    document.getElementById('contadorVictorias').textContent = v;
+  } catch(e) {}
+}
+
+function registrarVictoria() {
+  try {
+    let v = parseInt(localStorage.getItem('victorias_' + miNombre) || '0');
+    v++;
+    localStorage.setItem('victorias_' + miNombre, v);
+    actualizarMarcador();
+  } catch(e) {}
+}
+
+// ============================================================
 // PANTALLA 1: NOMBRE
 // ============================================================
 document.getElementById('btnContinuar').onclick = () => {
@@ -370,15 +384,19 @@ document.getElementById('btnContinuar').onclick = () => {
   const nombre = document.getElementById('inputNombre').value.trim();
   if (!nombre) { Sonido.error(); alert('Pon un nombre, capitán'); return; }
   miNombre = nombre;
-  Sonido.conexion();
   document.getElementById('nombreJugador').textContent = miNombre;
   document.getElementById('pantallaNombre').style.display = 'none';
-  document.getElementById('pantallaSala').style.display = 'block';
+  document.getElementById('marcador').style.display = 'block';
+  actualizarMarcador();
 
   const params = new URLSearchParams(location.search);
-  if (params.get('sala')) {
-    document.getElementById('inputSala').value = params.get('sala');
-    iniciarInvitado(params.get('sala'));
+  const salaId = params.get('sala');
+  if (salaId) {
+    document.getElementById('pantallaSala').style.display = 'none';
+    Sonido.conexion();
+    iniciarInvitado(salaId);
+  } else {
+    document.getElementById('pantallaSala').style.display = 'block';
   }
 };
 
@@ -386,10 +404,28 @@ document.getElementById('btnContinuar').onclick = () => {
 // PANTALLA 2: SALA
 // ============================================================
 document.getElementById('btnCrear').onclick = iniciarHost;
-document.getElementById('btnUnirse').onclick = () => {
-  const id = document.getElementById('inputSala').value.trim();
-  if (!id) { Sonido.error(); alert('Pega el ID de la sala'); return; }
-  iniciarInvitado(id);
+
+document.getElementById('btnCopiar').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(enlaceGenerado);
+    const btn = document.getElementById('btnCopiar');
+    btn.textContent = '✅ ¡Copiado!';
+    btn.classList.add('copiado');
+    Sonido.copiado();
+    setTimeout(() => {
+      btn.textContent = '📋 Copiar enlace';
+      btn.classList.remove('copiado');
+    }, 2000);
+  } catch(e) {
+    const ta = document.createElement('textarea');
+    ta.value = enlaceGenerado;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    Sonido.copiado();
+    alert('Enlace copiado: ' + enlaceGenerado);
+  }
 };
 
 // ============================================================
@@ -397,15 +433,15 @@ document.getElementById('btnUnirse').onclick = () => {
 // ============================================================
 function iniciarHost() {
   Sonido.conexion();
-  document.getElementById('estadoMenu').textContent = 'Conectando...';
   document.getElementById('btnCrear').disabled = true;
+  document.getElementById('estadoMenu').textContent = 'Conectando...';
   peer = new Peer();
   peer.on('open', id => {
     soyHost = true;
-    const url = location.origin + location.pathname + '?sala=' + id;
-    document.getElementById('enlaceSala').innerHTML =
-      'Comparte este enlace:<br><a href="' + url + '" style="color:#f1c40f;">' + url + '</a>';
-    document.getElementById('estadoMenu').textContent = 'Esperando rival...';
+    enlaceGenerado = location.origin + location.pathname + '?sala=' + id;
+    document.getElementById('enlaceSala').textContent = enlaceGenerado;
+    document.getElementById('zonaEnlace').classList.add('visible');
+    document.getElementById('estadoMenu').textContent = '⏳ Esperando rival... (comparte el enlace)';
   });
   peer.on('connection', c => {
     conexion = c;
@@ -415,15 +451,12 @@ function iniciarHost() {
 }
 
 function iniciarInvitado(idSala) {
-  Sonido.conexion();
-  document.getElementById('estadoMenu').textContent = 'Conectando...';
-  document.getElementById('btnUnirse').disabled = true;
   peer = new Peer();
   peer.on('open', () => {
     conexion = peer.connect(idSala);
     configurarConexion();
   });
-  peer.on('error', err => { Sonido.error(); alert('Error: ' + err.type); });
+  peer.on('error', err => { Sonido.error(); alert('Error al conectar: ' + err.type); });
 }
 
 function configurarConexion() {
@@ -438,6 +471,9 @@ function configurarConexion() {
       Sonido.error();
       agregarMensajeChat('sistema', '⚠️ El rival se ha desconectado');
       partidaIniciada = false;
+    } else {
+      alert('⚠️ El host se ha desconectado antes de empezar');
+      location.reload();
     }
   });
 }
@@ -448,6 +484,13 @@ function configurarConexion() {
 function irAPantallaColocacion() {
   document.getElementById('pantallaSala').style.display = 'none';
   document.getElementById('pantallaColocacion').style.display = 'block';
+  document.getElementById('zonaRevancha').classList.remove('visible');
+  document.getElementById('contenedorPerdedor').style.display = 'none';
+  document.getElementById('contenedorGanador').style.display = 'none';
+  document.getElementById('btnPedirRevancha').disabled = false;
+  document.getElementById('btnPedirRevancha').textContent = '🔄 Pedir revancha';
+  document.getElementById('botonesRevanchaGanador').style.display = 'none';
+  
   tableroPropio = crearTableroVacio();
   barcosColocados = [];
   barcoSeleccionado = 0;
@@ -512,28 +555,20 @@ function obtenerCasillas(f, c, tam, horiz) {
   return casillas;
 }
 
-// Verifica si el barco cabe Y no toca otros barcos
 function cabeBarco(f, c, tam, horiz) {
   const casillas = obtenerCasillas(f, c, tam, horiz);
-  
-  // Primero verificar que todas las casillas estén dentro del tablero y vacías
   for (const [nf, nc] of casillas) {
     if (nf < 0 || nf >= TAM || nc < 0 || nc >= TAM) return false;
     if (tableroPropio[nf][nc] === 1) return false;
   }
-  
-  // Ahora verificar que ninguna casilla adyacente esté ocupada
   for (const [nf, nc] of casillas) {
-    // Revisar las 8 direcciones adyacentes
     for (let df = -1; df <= 1; df++) {
       for (let dc = -1; dc <= 1; dc++) {
-        if (df === 0 && dc === 0) continue; // Saltar la propia casilla
+        if (df === 0 && dc === 0) continue;
         const af = nf + df;
         const ac = nc + dc;
-        // Si está dentro del tablero y tiene un barco, hay conflicto
         if (af >= 0 && af < TAM && ac >= 0 && ac < TAM) {
           if (tableroPropio[af][ac] === 1) {
-            // Verificar que no sea parte del mismo barco que estamos colocando
             const esParteDelMismoBarco = casillas.some(([cf, cc]) => cf === af && cc === ac);
             if (!esParteDelMismoBarco) return false;
           }
@@ -541,7 +576,6 @@ function cabeBarco(f, c, tam, horiz) {
       }
     }
   }
-  
   return true;
 }
 
@@ -598,7 +632,7 @@ function colocarAleatorio() {
   BARCOS.forEach((tam, idx) => {
     let colocado = false;
     let intentos = 0;
-    while (!colocado && intentos < 500) {
+    while (!colocado && intentos < 1000) {
       intentos++;
       const horiz = Math.random() < 0.5;
       const f = Math.floor(Math.random() * TAM);
@@ -727,7 +761,9 @@ function comprobarVictoria() {
     document.getElementById('log').textContent = `🏆 ¡${miNombre} ha ganado!`;
     document.getElementById('turnoInfo').textContent = '🏆 ¡VICTORIA!';
     Sonido.victoria();
+    registrarVictoria();
     agregarMensajeChat('sistema', `🏆 ¡${miNombre} ha ganado la partida!`);
+    mostrarZonaRevancha(true);
     partidaIniciada = false;
     return true;
   }
@@ -736,10 +772,25 @@ function comprobarVictoria() {
     document.getElementById('turnoInfo').textContent = '💀 Derrota...';
     Sonido.derrota();
     agregarMensajeChat('sistema', `💀 ¡${rivalNombre} ha ganado la partida!`);
+    mostrarZonaRevancha(false);
     partidaIniciada = false;
     return true;
   }
   return false;
+}
+
+function mostrarZonaRevancha(heGanado) {
+  const zona = document.getElementById('zonaRevancha');
+  zona.classList.add('visible');
+  if (heGanado) {
+    document.getElementById('contenedorGanador').style.display = 'block';
+    document.getElementById('contenedorPerdedor').style.display = 'none';
+    document.getElementById('msgRevancha').textContent = '⏳ Esperando a que el rival pida revancha...';
+    document.getElementById('botonesRevanchaGanador').style.display = 'none';
+  } else {
+    document.getElementById('contenedorPerdedor').style.display = 'block';
+    document.getElementById('contenedorGanador').style.display = 'none';
+  }
 }
 
 function disparar(f, c) {
@@ -751,6 +802,38 @@ function disparar(f, c) {
   esMiTurno = false;
   actualizarVista();
   document.getElementById('log').textContent = 'Disparando...';
+}
+
+// ============================================================
+// 🔄 REVANCHA
+// ============================================================
+document.getElementById('btnPedirRevancha').onclick = () => {
+  Sonido.revancha();
+  conexion.send({ tipo: 'pedir_revancha' });
+  document.getElementById('btnPedirRevancha').disabled = true;
+  document.getElementById('btnPedirRevancha').textContent = '⏳ Solicitud enviada...';
+};
+
+document.getElementById('btnAceptarRevancha').onclick = () => {
+  Sonido.revancha();
+  conexion.send({ tipo: 'aceptar_revancha' });
+  reiniciarParaRevancha();
+};
+
+document.getElementById('btnRechazarRevancha').onclick = () => {
+  conexion.send({ tipo: 'rechazar_revancha' });
+  document.getElementById('msgRevancha').textContent = '❌ Has rechazado la revancha.';
+  document.getElementById('botonesRevanchaGanador').style.display = 'none';
+};
+
+function reiniciarParaRevancha() {
+  document.getElementById('zonaRevancha').classList.remove('visible');
+  document.getElementById('contenedorPerdedor').style.display = 'none';
+  document.getElementById('contenedorGanador').style.display = 'none';
+  document.getElementById('btnPedirRevancha').disabled = false;
+  document.getElementById('btnPedirRevancha').textContent = '🔄 Pedir revancha';
+  document.getElementById('botonesRevanchaGanador').style.display = 'none';
+  irAPantallaColocacion();
 }
 
 // ============================================================
@@ -833,6 +916,21 @@ function manejarMensaje(data) {
     esMiTurno = data.tocado;
     actualizarVista();
     comprobarVictoria();
+  }
+  else if (data.tipo === 'pedir_revancha') {
+    Sonido.revancha();
+    document.getElementById('msgRevancha').textContent = `🔄 ¡${rivalNombre} pide revancha! ¿Aceptas?`;
+    document.getElementById('botonesRevanchaGanador').style.display = 'block';
+  }
+  else if (data.tipo === 'aceptar_revancha') {
+    Sonido.inicio();
+    agregarMensajeChat('sistema', '🔄 ¡Revancha aceptada! Preparando nueva partida...');
+    reiniciarParaRevancha();
+  }
+  else if (data.tipo === 'rechazar_revancha') {
+    document.getElementById('btnPedirRevancha').textContent = '❌ Revancha rechazada';
+    document.getElementById('btnPedirRevancha').disabled = true;
+    agregarMensajeChat('sistema', '❌ El rival ha rechazado la revancha.');
   }
 }
 </script>

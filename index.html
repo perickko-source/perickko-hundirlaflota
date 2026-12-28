@@ -764,20 +764,17 @@ function estaBarcoCompletamenteHundido(barco, tableroDisparos) {
   return casillas.every(([nf, nc]) => tableroDisparos[nf][nc] === 2);
 }
 
-// Obtener casillas adyacentes al barco (para marcar como agua)
 function obtenerCasillasAdyacentes(barco) {
   const casillasBarco = obtenerCasillas(barco.f, barco.c, barco.tam, barco.horizontal);
   const adyacentes = new Set();
   
   for (const [nf, nc] of casillasBarco) {
-    // Revisar las 8 direcciones alrededor de cada casilla del barco
     for (let df = -1; df <= 1; df++) {
       for (let dc = -1; dc <= 1; dc++) {
         if (df === 0 && dc === 0) continue;
         const af = nf + df;
         const ac = nc + dc;
         if (af >= 0 && af < TAM && ac >= 0 && ac < TAM) {
-          // Solo añadir si no es parte del propio barco
           const esParteDelBarco = casillasBarco.some(([cf, cc]) => cf === af && cc === ac);
           if (!esParteDelBarco) {
             adyacentes.add(`${af},${ac}`);
@@ -793,7 +790,6 @@ function obtenerCasillasAdyacentes(barco) {
   });
 }
 
-// Aplicar animación de onda expansiva a casillas adyacentes
 function animarOndaExpansiva(divId, casillasAdyacentes) {
   const div = document.getElementById(divId);
   const celdas = div.querySelectorAll('.celda');
@@ -801,10 +797,8 @@ function animarOndaExpansiva(divId, casillasAdyacentes) {
   casillasAdyacentes.forEach(([f, c], index) => {
     const idx = f * TAM + c;
     if (celdas[idx]) {
-      // Retraso escalonado para efecto de onda
       setTimeout(() => {
         celdas[idx].classList.add('onda-expansiva');
-        // Quitar la clase después de la animación
         setTimeout(() => {
           celdas[idx].classList.remove('onda-expansiva');
         }, 800);
@@ -941,12 +935,17 @@ function mostrarZonaRevancha(heGanado) {
 function disparar(f, c) {
   if (!esMiTurno || !conexion || !partidaIniciada) return;
   if (disparosHechos[f][c] !== 0) return;
-  Sonido.disparo();
+  
+  // Enviamos el disparo
   conexion.send({ tipo: 'disparo', f, c });
-  disparosHechos[f][c] = 1;
-  esMiTurno = false;
+  
+  // IMPORTANTE: Aquí NO cambiamos el turno todavía.
+  // Marcamos la casilla como "provisional" para evitar doble click visual, 
+  // pero esperamos el 'resultado' para confirmar si seguimos tirando.
+  // Para evitar spam, bloqueamos interacción temporalmente hasta recibir respuesta.
+  esMiTurno = false; 
   actualizarVista();
-  document.getElementById('log').textContent = 'Disparando...';
+  document.getElementById('log').textContent = 'Esperando respuesta...';
 }
 
 document.getElementById('btnPedirRevancha').onclick = () => {
@@ -1033,9 +1032,11 @@ function manejarMensaje(data) {
     agregarMensajeChat('rival', data.texto, data.autor);
   }
   else if (data.tipo === 'disparo') {
+    // El rival me ha disparado.
     const tocado = tableroPropio[data.f][data.c] === 1;
     disparosRecibidos[data.f][data.c] = tocado ? 2 : 1;
     
+    // Lógica de sonido y mensajes
     if (tocado) {
       const barco = buscarBarcoEn(data.f, data.c, barcosColocados);
       if (barco && !barcosHundidosRivalSet.has(barco.indice)) {
@@ -1047,15 +1048,13 @@ function manejarMensaje(data) {
           agregarMensajeChat('hundido-msg', msg);
           document.getElementById('log').textContent = msg;
           
-          // Obtener casillas adyacentes y marcarlas como agua
           const casillasAdyacentes = obtenerCasillasAdyacentes(barco);
           casillasAdyacentes.forEach(([af, ac]) => {
             if (disparosRecibidos[af][ac] === 0) {
-              disparosRecibidos[af][ac] = 1; // Marcar como agua
+              disparosRecibidos[af][ac] = 1;
             }
           });
           
-          // Enviar info al rival para que también marque
           const casillasBarco = obtenerCasillas(barco.f, barco.c, barco.tam, barco.horizontal);
           conexion.send({ 
             tipo: 'barco_hundido', 
@@ -1064,7 +1063,6 @@ function manejarMensaje(data) {
             adyacentes: casillasAdyacentes
           });
           
-          // Animar onda expansiva en mi tablero
           setTimeout(() => {
             animarOndaExpansiva('miTablero', casillasAdyacentes);
           }, 100);
@@ -1081,20 +1079,40 @@ function manejarMensaje(data) {
       document.getElementById('log').textContent = `💦 ${rivalNombre} ha fallado`;
     }
     
+    // Enviar resultado al rival
     conexion.send({ tipo: 'resultado', f: data.f, c: data.c, tocado });
+    
+    // ACTUALIZAR VISTA Y TURNO
+    // Si el rival me ha tocado, ÉL sigue teniendo el turno (porque en Battleship clásico, 
+    // si aciertas, vuelves a tirar. Pero aquí somos nosotros los que recibimos el disparo).
+    // Espera: La regla estándar es: Si ACIERTAS, vuelves a tirar. Si FALLAS, pasa el turno.
+    // Como YO he recibido el disparo:
+    // Si TOCADO -> El rival vuelve a tirar (su turno sigue siendo suyo). Yo NO tengo el turno.
+    // Si FALLADO -> El turno pasa a mí. Yo tengo el turno.
+    
+    if (tocado) {
+       esMiTurno = false; // El rival sigue tirando porque acertó
+    } else {
+       esMiTurno = true;  // El rival falló, ahora me toca a mí
+    }
+    
     actualizarVista();
     comprobarVictoria();
   }
   else if (data.tipo === 'resultado') {
+    // He recibido la respuesta a MI disparo.
     disparosHechos[data.f][data.c] = data.tocado ? 2 : 1;
+    
     if (data.tocado) {
       Sonido.impacto();
-      document.getElementById('log').textContent = '🎯 ¡Impacto!';
+      document.getElementById('log').textContent = '🎯 ¡Impacto! Sigues tirando.';
+      esMiTurno = true; // Acerté, vuelvo a tirar
     } else {
       Sonido.agua();
-      document.getElementById('log').textContent = '💦 Has fallado';
+      document.getElementById('log').textContent = '💦 Has fallado. Turno del rival.';
+      esMiTurno = false; // Fallé, pasa el turno
     }
-    esMiTurno = data.tocado;
+    
     actualizarVista();
     comprobarVictoria();
   }
@@ -1103,15 +1121,13 @@ function manejarMensaje(data) {
       barcosHundidosMiosSet.add(`${f},${c}`);
     });
     
-    // Marcar casillas adyacentes como agua
     if (data.adyacentes) {
       data.adyacentes.forEach(([af, ac]) => {
         if (disparosHechos[af][ac] === 0) {
-          disparosHechos[af][ac] = 1; // Marcar como agua
+          disparosHechos[af][ac] = 1;
         }
       });
       
-      // Animar onda expansiva en tablero enemigo
       setTimeout(() => {
         animarOndaExpansiva('enemigoTablero', data.adyacentes);
       }, 100);

@@ -162,6 +162,7 @@
 <div id="pantallaColocacion" style="display:none;">
   <h2>🚢 Coloca tu flota</h2>
   <p id="instruccionColocacion">Selecciona un barco y haz click en el tablero</p>
+  <p style="font-size: 12px; color: #bdc3c7;">⚠️ Los barcos no pueden tocarse entre sí</p>
   <div id="panelBarcos"></div>
   <div class="controles-colocacion">
     <button id="btnRotar">🔄 Rotar (Horizontal)</button>
@@ -331,8 +332,8 @@ const Sonido = (() => {
 // 🎮 CONFIGURACIÓN DEL JUEGO
 // ============================================================
 const TAM = 10;
-// Nueva flota: 1×5, 1×4, 2×3, 3×2, 4×1 = 25 casillas totales
-const BARCOS = [5, 4, 3, 3, 2, 2, 2, 1, 1, 1, 1];
+// Nueva flota: 1×4, 2×3, 3×2, 4×1 = 20 casillas totales
+const BARCOS = [4, 3, 3, 2, 2, 2, 1, 1, 1, 1];
 const TOTAL_CASILLAS_BARCO = BARCOS.reduce((a, b) => a + b, 0);
 
 let miNombre = '';
@@ -511,12 +512,36 @@ function obtenerCasillas(f, c, tam, horiz) {
   return casillas;
 }
 
+// Verifica si el barco cabe Y no toca otros barcos
 function cabeBarco(f, c, tam, horiz) {
   const casillas = obtenerCasillas(f, c, tam, horiz);
+  
+  // Primero verificar que todas las casillas estén dentro del tablero y vacías
   for (const [nf, nc] of casillas) {
     if (nf < 0 || nf >= TAM || nc < 0 || nc >= TAM) return false;
     if (tableroPropio[nf][nc] === 1) return false;
   }
+  
+  // Ahora verificar que ninguna casilla adyacente esté ocupada
+  for (const [nf, nc] of casillas) {
+    // Revisar las 8 direcciones adyacentes
+    for (let df = -1; df <= 1; df++) {
+      for (let dc = -1; dc <= 1; dc++) {
+        if (df === 0 && dc === 0) continue; // Saltar la propia casilla
+        const af = nf + df;
+        const ac = nc + dc;
+        // Si está dentro del tablero y tiene un barco, hay conflicto
+        if (af >= 0 && af < TAM && ac >= 0 && ac < TAM) {
+          if (tableroPropio[af][ac] === 1) {
+            // Verificar que no sea parte del mismo barco que estamos colocando
+            const esParteDelMismoBarco = casillas.some(([cf, cc]) => cf === af && cc === ac);
+            if (!esParteDelMismoBarco) return false;
+          }
+        }
+      }
+    }
+  }
+  
   return true;
 }
 
@@ -552,7 +577,7 @@ function intentarColocar(f, c) {
   const horiz = orientacion === 'H';
   if (!cabeBarco(f, c, tam, horiz)) {
     Sonido.error();
-    document.getElementById('estadoColocacion').textContent = '❌ No cabe aquí';
+    document.getElementById('estadoColocacion').textContent = '❌ No cabe aquí o toca otro barco';
     return;
   }
   const casillas = obtenerCasillas(f, c, tam, horiz);

@@ -66,7 +66,7 @@
   .celda.tocado { background: #e74c3c; }
   .celda.disparar:hover { background: #f39c12; cursor: crosshair; }
 
-  #panelBarcos { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+  #panelBarcos { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 10px 0; max-width: 600px; margin-left: auto; margin-right: auto; }
   .barco-item {
     display: flex;
     gap: 2px;
@@ -256,27 +256,23 @@ const Sonido = (() => {
     },
     isMuted() { return muted; },
 
-    // Colocar barco: beep corto agudo
     colocar() {
       init();
       tono(880, 0.1, 'square', 0.2);
       tono(1320, 0.1, 'square', 0.15, 0.05);
     },
 
-    // Rotar: dos beeps rápidos
     rotar() {
       init();
       tono(600, 0.06, 'triangle', 0.2);
       tono(800, 0.06, 'triangle', 0.2, 0.07);
     },
 
-    // Error / no cabe: buzz grave
     error() {
       init();
       tono(150, 0.2, 'sawtooth', 0.2);
     },
 
-    // Disparo: whoosh + click
     disparo() {
       init();
       ruido(0.15, 0.15);
@@ -284,7 +280,6 @@ const Sonido = (() => {
       tono(200, 0.1, 'square', 0.15, 0.05);
     },
 
-    // Impacto: explosión
     impacto() {
       init();
       ruido(0.4, 0.3);
@@ -292,7 +287,6 @@ const Sonido = (() => {
       tono(80, 0.4, 'sawtooth', 0.2, 0.1);
     },
 
-    // Agua: salpicadura
     agua() {
       init();
       ruido(0.2, 0.15);
@@ -300,35 +294,30 @@ const Sonido = (() => {
       tono(900, 0.15, 'sine', 0.1, 0.05);
     },
 
-    // Victoria: arpegio alegre ascendente
     victoria() {
       init();
       const notas = [523, 659, 784, 1047, 1319];
       notas.forEach((n, i) => tono(n, 0.2, 'triangle', 0.25, i * 0.12));
     },
 
-    // Derrota: arpegio triste descendente
     derrota() {
       init();
       const notas = [784, 659, 523, 392, 262];
       notas.forEach((n, i) => tono(n, 0.3, 'sine', 0.25, i * 0.2));
     },
 
-    // Mensaje de chat: beep suave
     chat() {
       init();
       tono(1200, 0.05, 'sine', 0.15);
       tono(1600, 0.05, 'sine', 0.12, 0.05);
     },
 
-    // Conexión: dos beeps
     conexion() {
       init();
       tono(800, 0.1, 'sine', 0.2);
       tono(1200, 0.15, 'sine', 0.2, 0.1);
     },
 
-    // Inicio de partida
     inicio() {
       init();
       tono(523, 0.1, 'triangle', 0.2);
@@ -342,7 +331,8 @@ const Sonido = (() => {
 // 🎮 CONFIGURACIÓN DEL JUEGO
 // ============================================================
 const TAM = 10;
-const BARCOS = [5, 4, 3, 3, 2];
+// Nueva flota: 1×5, 1×4, 2×3, 3×2, 4×1 = 25 casillas totales
+const BARCOS = [5, 4, 3, 3, 2, 2, 2, 1, 1, 1, 1];
 const TOTAL_CASILLAS_BARCO = BARCOS.reduce((a, b) => a + b, 0);
 
 let miNombre = '';
@@ -375,7 +365,7 @@ document.getElementById('btnMute').onclick = () => {
 // PANTALLA 1: NOMBRE
 // ============================================================
 document.getElementById('btnContinuar').onclick = () => {
-  Sonido.init(); // Desbloquear audio al primer click
+  Sonido.init();
   const nombre = document.getElementById('inputNombre').value.trim();
   if (!nombre) { Sonido.error(); alert('Pon un nombre, capitán'); return; }
   miNombre = nombre;

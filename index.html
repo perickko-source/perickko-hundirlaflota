@@ -315,9 +315,35 @@
 </div>
 
 <script>
+// ============================================================
+// 🎵 MÓDULO DE SONIDOS HÍBRIDO (MP3 + Sintetizador)
+// ============================================================
 const Sonido = (() => {
   let ctx = null;
   let muted = false;
+  let audioDesbloqueado = false;
+
+  // ---- Precarga de MP3 ----
+  const mp3 = {
+    agua: new Audio('agua.mp3'),
+    disparo: new Audio('disparo.mp3'),
+    hundido: new Audio('hundido.mp3'),
+    impacto: new Audio('impacto.mp3')
+  };
+
+  Object.values(mp3).forEach(a => {
+    a.preload = 'auto';
+    a.volume = 1.0;
+  });
+
+  const mp3Disponibles = {};
+  Object.entries(mp3).forEach(([nombre, audio]) => {
+    mp3Disponibles[nombre] = true;
+    audio.addEventListener('error', () => {
+      console.warn(`⚠️ No se pudo cargar ${nombre}.mp3, usando sintetizador`);
+      mp3Disponibles[nombre] = false;
+    });
+  });
 
   function init() {
     if (!ctx) {
@@ -325,6 +351,16 @@ const Sonido = (() => {
       catch(e) { console.warn('Audio no soportado'); }
     }
     if (ctx && ctx.state === 'suspended') ctx.resume();
+  }
+
+  function desbloquearAudio() {
+    if (!audioDesbloqueado) {
+      init();
+      Object.values(mp3).forEach(a => {
+        a.play().then(() => a.pause()).catch(() => {});
+      });
+      audioDesbloqueado = true;
+    }
   }
 
   function tono(freq, duracion, tipo = 'sine', volumen = 0.3, delay = 0) {
@@ -360,36 +396,42 @@ const Sonido = (() => {
     src.start(t);
   }
 
+  function playMP3(nombre) {
+    if (muted) return;
+    if (!mp3Disponibles[nombre]) return;
+    const audio = mp3[nombre];
+    audio.currentTime = 0;
+    audio.play().catch(e => console.warn('Error reproduciendo MP3:', e));
+  }
+
   return {
     init,
+    desbloquearAudio,
     toggleMute() { muted = !muted; return muted; },
 
+    // SONIDOS EN MP3
+    disparo() { desbloquearAudio(); playMP3('disparo'); },
+    agua()    { desbloquearAudio(); playMP3('agua'); },
+    impacto() { desbloquearAudio(); playMP3('impacto'); },
+    hundido() { desbloquearAudio(); playMP3('hundido'); },
+
+    // SONIDOS SINTETIZADOS
     colocar() { init(); tono(880, 0.1, 'square', 0.2); tono(1320, 0.1, 'square', 0.15, 0.05); },
-    rotar() { init(); tono(600, 0.06, 'triangle', 0.2); tono(800, 0.06, 'triangle', 0.2, 0.07); },
-    error() { init(); tono(150, 0.2, 'sawtooth', 0.2); },
-    disparo() { init(); ruido(0.15, 0.15); tono(400, 0.05, 'square', 0.2); tono(200, 0.1, 'square', 0.15, 0.05); },
-    impacto() { init(); ruido(0.3, 0.25); tono(150, 0.25, 'sawtooth', 0.2); },
-    hundido() {
-      init();
-      ruido(0.6, 0.35);
-      tono(200, 0.4, 'sawtooth', 0.3);
-      tono(120, 0.5, 'sawtooth', 0.3, 0.1);
-      tono(80, 0.6, 'square', 0.25, 0.2);
-      tono(800, 0.15, 'square', 0.2, 0.4);
-      tono(600, 0.15, 'square', 0.2, 0.55);
-      tono(800, 0.2, 'square', 0.25, 0.7);
-    },
-    agua() { init(); ruido(0.2, 0.15); tono(600, 0.1, 'sine', 0.15); tono(900, 0.15, 'sine', 0.1, 0.05); },
-    victoria() { init(); [523, 659, 784, 1047, 1319].forEach((n, i) => tono(n, 0.2, 'triangle', 0.25, i * 0.12)); },
+    rotar()   { init(); tono(600, 0.06, 'triangle', 0.2); tono(800, 0.06, 'triangle', 0.2, 0.07); },
+    error()   { init(); tono(150, 0.2, 'sawtooth', 0.2); },
+    victoria(){ init(); [523, 659, 784, 1047, 1319].forEach((n, i) => tono(n, 0.2, 'triangle', 0.25, i * 0.12)); },
     derrota() { init(); [784, 659, 523, 392, 262].forEach((n, i) => tono(n, 0.3, 'sine', 0.25, i * 0.2)); },
-    chat() { init(); tono(1200, 0.05, 'sine', 0.15); tono(1600, 0.05, 'sine', 0.12, 0.05); },
-    conexion() { init(); tono(800, 0.1, 'sine', 0.2); tono(1200, 0.15, 'sine', 0.2, 0.1); },
-    inicio() { init(); tono(523, 0.1, 'triangle', 0.2); tono(659, 0.1, 'triangle', 0.2, 0.1); tono(784, 0.2, 'triangle', 0.25, 0.2); },
+    chat()    { init(); tono(1200, 0.05, 'sine', 0.15); tono(1600, 0.05, 'sine', 0.12, 0.05); },
+    conexion(){ init(); tono(800, 0.1, 'sine', 0.2); tono(1200, 0.15, 'sine', 0.2, 0.1); },
+    inicio()  { init(); tono(523, 0.1, 'triangle', 0.2); tono(659, 0.1, 'triangle', 0.2, 0.1); tono(784, 0.2, 'triangle', 0.25, 0.2); },
     copiado() { init(); tono(1000, 0.08, 'sine', 0.2); tono(1500, 0.1, 'sine', 0.2, 0.08); },
-    revancha() { init(); tono(600, 0.1, 'triangle', 0.2); tono(800, 0.1, 'triangle', 0.2, 0.1); tono(1000, 0.15, 'triangle', 0.25, 0.2); }
+    revancha(){ init(); tono(600, 0.1, 'triangle', 0.2); tono(800, 0.1, 'triangle', 0.2, 0.1); tono(1000, 0.15, 'triangle', 0.25, 0.2); }
   };
 })();
 
+// ============================================================
+// 🎮 CONFIGURACIÓN DEL JUEGO
+// ============================================================
 const TAM = 10;
 const BARCOS = [4, 3, 3, 2, 2, 2, 1, 1, 1, 1];
 const TOTAL_CASILLAS_BARCO = BARCOS.reduce((a, b) => a + b, 0);
@@ -419,11 +461,17 @@ let barcosHundidosRival = 0;
 let barcosHundidosRivalSet = new Set();
 let barcosHundidosMiosSet = new Set();
 
+// ============================================================
+// 🔊 BOTÓN MUTE
+// ============================================================
 document.getElementById('btnMute').onclick = () => {
   const muted = Sonido.toggleMute();
   document.getElementById('btnMute').textContent = muted ? '🔇' : '🔊';
 };
 
+// ============================================================
+// 🏆 MARCADOR
+// ============================================================
 function actualizarMarcador() {
   try {
     const v = localStorage.getItem('victorias_' + miNombre) || 0;
@@ -447,8 +495,11 @@ function actualizarPanelHundidos() {
   document.getElementById('totalBarcos2').textContent = TOTAL_BARCOS;
 }
 
+// ============================================================
+// PANTALLA 1: NOMBRE
+// ============================================================
 document.getElementById('btnContinuar').onclick = () => {
-  Sonido.init();
+  Sonido.desbloquearAudio(); // Desbloquea los MP3 al primer click
   const nombre = document.getElementById('inputNombre').value.trim();
   if (!nombre) { Sonido.error(); alert('Pon un nombre, capitán'); return; }
   miNombre = nombre;
@@ -468,6 +519,9 @@ document.getElementById('btnContinuar').onclick = () => {
   }
 };
 
+// ============================================================
+// PANTALLA 2: SALA
+// ============================================================
 document.getElementById('btnCrear').onclick = iniciarHost;
 
 document.getElementById('btnCopiar').onclick = async () => {
@@ -493,6 +547,9 @@ document.getElementById('btnCopiar').onclick = async () => {
   }
 };
 
+// ============================================================
+// RED
+// ============================================================
 function iniciarHost() {
   Sonido.conexion();
   document.getElementById('btnCrear').disabled = true;
@@ -540,6 +597,9 @@ function configurarConexion() {
   });
 }
 
+// ============================================================
+// PANTALLA 3: COLOCACIÓN
+// ============================================================
 function irAPantallaColocacion() {
   document.getElementById('pantallaSala').style.display = 'none';
   document.getElementById('pantallaColocacion').style.display = 'block';
@@ -749,6 +809,9 @@ function comprobarAmbosListos() {
   if (yoListo && rivalListo) iniciarPartida();
 }
 
+// ============================================================
+// 🔍 DETECCIÓN DE HUNDIMIENTO Y ONDA EXPANSIVA
+// ============================================================
 function buscarBarcoEn(f, c, listaBarcos) {
   for (const barco of listaBarcos) {
     const casillas = obtenerCasillas(barco.f, barco.c, barco.tam, barco.horizontal);
@@ -807,6 +870,9 @@ function animarOndaExpansiva(divId, casillasAdyacentes) {
   });
 }
 
+// ============================================================
+// PANTALLA 4: JUEGO
+// ============================================================
 function iniciarPartida() {
   disparosRecibidos = crearTableroVacio();
   disparosHechos = crearTableroVacio();
@@ -936,18 +1002,17 @@ function disparar(f, c) {
   if (!esMiTurno || !conexion || !partidaIniciada) return;
   if (disparosHechos[f][c] !== 0) return;
   
-  // Enviamos el disparo
+  Sonido.disparo();
   conexion.send({ tipo: 'disparo', f, c });
-  
-  // IMPORTANTE: Aquí NO cambiamos el turno todavía.
-  // Marcamos la casilla como "provisional" para evitar doble click visual, 
-  // pero esperamos el 'resultado' para confirmar si seguimos tirando.
-  // Para evitar spam, bloqueamos interacción temporalmente hasta recibir respuesta.
-  esMiTurno = false; 
+  disparosHechos[f][c] = 1; // Marcado provisional
+  esMiTurno = false; // Bloqueamos hasta recibir respuesta
   actualizarVista();
   document.getElementById('log').textContent = 'Esperando respuesta...';
 }
 
+// ============================================================
+// 🔄 REVANCHA
+// ============================================================
 document.getElementById('btnPedirRevancha').onclick = () => {
   Sonido.revancha();
   conexion.send({ tipo: 'pedir_revancha' });
@@ -977,6 +1042,9 @@ function reiniciarParaRevancha() {
   irAPantallaColocacion();
 }
 
+// ============================================================
+// CHAT
+// ============================================================
 function agregarMensajeChat(tipo, texto, autor) {
   const div = document.getElementById('chatMensajes');
   const msg = document.createElement('div');
@@ -1012,6 +1080,9 @@ document.getElementById('inputChat').addEventListener('keypress', e => {
   if (e.key === 'Enter') enviarChat();
 });
 
+// ============================================================
+// MENSAJERÍA Y LÓGICA DE TURNOS
+// ============================================================
 function manejarMensaje(data) {
   if (data.tipo === 'hola') {
     rivalNombre = data.nombre;
@@ -1032,11 +1103,9 @@ function manejarMensaje(data) {
     agregarMensajeChat('rival', data.texto, data.autor);
   }
   else if (data.tipo === 'disparo') {
-    // El rival me ha disparado.
     const tocado = tableroPropio[data.f][data.c] === 1;
     disparosRecibidos[data.f][data.c] = tocado ? 2 : 1;
     
-    // Lógica de sonido y mensajes
     if (tocado) {
       const barco = buscarBarcoEn(data.f, data.c, barcosColocados);
       if (barco && !barcosHundidosRivalSet.has(barco.indice)) {
@@ -1050,9 +1119,7 @@ function manejarMensaje(data) {
           
           const casillasAdyacentes = obtenerCasillasAdyacentes(barco);
           casillasAdyacentes.forEach(([af, ac]) => {
-            if (disparosRecibidos[af][ac] === 0) {
-              disparosRecibidos[af][ac] = 1;
-            }
+            if (disparosRecibidos[af][ac] === 0) disparosRecibidos[af][ac] = 1;
           });
           
           const casillasBarco = obtenerCasillas(barco.f, barco.c, barco.tam, barco.horizontal);
@@ -1063,9 +1130,7 @@ function manejarMensaje(data) {
             adyacentes: casillasAdyacentes
           });
           
-          setTimeout(() => {
-            animarOndaExpansiva('miTablero', casillasAdyacentes);
-          }, 100);
+          setTimeout(() => animarOndaExpansiva('miTablero', casillasAdyacentes), 100);
         } else {
           Sonido.impacto();
           document.getElementById('log').textContent = `💥 ¡${rivalNombre} te ha dado!`;
@@ -1079,28 +1144,19 @@ function manejarMensaje(data) {
       document.getElementById('log').textContent = `💦 ${rivalNombre} ha fallado`;
     }
     
-    // Enviar resultado al rival
     conexion.send({ tipo: 'resultado', f: data.f, c: data.c, tocado });
     
-    // ACTUALIZAR VISTA Y TURNO
-    // Si el rival me ha tocado, ÉL sigue teniendo el turno (porque en Battleship clásico, 
-    // si aciertas, vuelves a tirar. Pero aquí somos nosotros los que recibimos el disparo).
-    // Espera: La regla estándar es: Si ACIERTAS, vuelves a tirar. Si FALLAS, pasa el turno.
-    // Como YO he recibido el disparo:
-    // Si TOCADO -> El rival vuelve a tirar (su turno sigue siendo suyo). Yo NO tengo el turno.
-    // Si FALLADO -> El turno pasa a mí. Yo tengo el turno.
-    
+    // LÓGICA DE TURNOS CORREGIDA
     if (tocado) {
-       esMiTurno = false; // El rival sigue tirando porque acertó
+       esMiTurno = false; // El rival acierta, sigue tirando él
     } else {
-       esMiTurno = true;  // El rival falló, ahora me toca a mí
+       esMiTurno = true;  // El rival falla, me toca a mí
     }
     
     actualizarVista();
     comprobarVictoria();
   }
   else if (data.tipo === 'resultado') {
-    // He recibido la respuesta a MI disparo.
     disparosHechos[data.f][data.c] = data.tocado ? 2 : 1;
     
     if (data.tocado) {
@@ -1123,14 +1179,10 @@ function manejarMensaje(data) {
     
     if (data.adyacentes) {
       data.adyacentes.forEach(([af, ac]) => {
-        if (disparosHechos[af][ac] === 0) {
-          disparosHechos[af][ac] = 1;
-        }
+        if (disparosHechos[af][ac] === 0) disparosHechos[af][ac] = 1;
       });
       
-      setTimeout(() => {
-        animarOndaExpansiva('enemigoTablero', data.adyacentes);
-      }, 100);
+      setTimeout(() => animarOndaExpansiva('enemigoTablero', data.adyacentes), 100);
     }
     
     barcosHundidosMios++;

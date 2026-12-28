@@ -2,33 +2,48 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<title>Hundir la Flota Online</title>
+<title>⚓ Hundir la Flota Online</title>
 <link rel="stylesheet" href="style.css">
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 </head>
 <body>
-  <div id="menu">
+
+  <!-- PANTALLA 1: Nombre del jugador -->
+  <div id="pantallaNombre">
     <h1>⚓ Hundir la Flota Online</h1>
-    <button id="btnCrear">Crear partida</button>
-    <input id="inputSala" placeholder="Pega aquí el ID de sala">
-    <button id="btnUnirse">Unirse</button>
+    <p>Introduce tu nombre de capitán:</p>
+    <input id="inputNombre" placeholder="Tu nombre" maxlength="15">
+    <button id="btnContinuar">Continuar</button>
+  </div>
+
+  <!-- PANTALLA 2: Menú de sala -->
+  <div id="pantallaSala" style="display:none;">
+    <h1>⚓ Hola, <span id="nombreJugador"></span></h1>
+    <button id="btnCrear">🆕 Crear partida</button>
+    <div id="zonaUnirse">
+      <p>— o únete a una partida —</p>
+      <input id="inputSala" placeholder="ID de sala">
+      <button id="btnUnirse">🔗 Unirse</button>
+    </div>
     <p id="estadoMenu"></p>
     <p id="enlaceSala"></p>
   </div>
 
-  <div id="juego" style="display:none;">
+  <!-- PANTALLA 3: Juego -->
+  <div id="pantallaJuego" style="display:none;">
     <h2 id="turnoInfo">Preparando...</h2>
     <div id="tableros">
       <div>
-        <h3>Tu flota</h3>
+        <h3>Tu flota (<span class="nombreYo"></span>)</h3>
         <div id="miTablero" class="tablero"></div>
       </div>
       <div>
-        <h3>Enemigo</h3>
+        <h3>Enemigo (<span class="nombreRival"></span>)</h3>
         <div id="enemigoTablero" class="tablero"></div>
       </div>
     </div>
     <p id="log"></p>
+    <p id="barcosRestantes"></p>
   </div>
 
   <script src="game.js"></script>

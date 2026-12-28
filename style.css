@@ -1,0 +1,8 @@
+body { font-family: Arial, sans-serif; background: #0a2540; color: white; text-align: center; }
+.tablero { display: grid; grid-template-columns: repeat(10, 30px); gap: 2px; margin: 10px auto; width: fit-content; }
+.celda { width: 30px; height: 30px; background: #1e3a5f; border: 1px solid #4a6fa5; cursor: pointer; }
+.celda.barco { background: #888; }
+.celda.agua { background: #4a90e2; }
+.celda.tocado { background: #e74c3c; }
+.celda.fallado { background: #2c3e50; }
+#menu button, #menu input { margin: 5px; padding: 8px; font-size: 16px; }

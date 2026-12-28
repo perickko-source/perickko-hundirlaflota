@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Hundir la Flota Online</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+</head>
+<body>
+  <div id="menu">
+    <h1>⚓ Hundir la Flota Online</h1>
+    <button id="btnCrear">Crear partida</button>
+    <input id="inputSala" placeholder="Pega aquí el ID de sala">
+    <button id="btnUnirse">Unirse</button>
+    <p id="estadoMenu"></p>
+    <p id="enlaceSala"></p>
+  </div>
+
+  <div id="juego" style="display:none;">
+    <h2 id="turnoInfo">Preparando...</h2>
+    <div id="tableros">
+      <div>
+        <h3>Tu flota</h3>
+        <div id="miTablero" class="tablero"></div>
+      </div>
+      <div>
+        <h3>Enemigo</h3>
+        <div id="enemigoTablero" class="tablero"></div>
+      </div>
+    </div>
+    <p id="log"></p>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

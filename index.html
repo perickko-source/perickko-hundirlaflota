@@ -45,7 +45,6 @@
     z-index: 100;
   }
 
-  /* Marcador de victorias */
   #marcador {
     position: fixed;
     top: 15px;
@@ -60,7 +59,34 @@
     display: none;
   }
 
-  /* Pantalla de sala */
+  #panelHundidos {
+    display: none;
+    max-width: 500px;
+    margin: 10px auto;
+    padding: 10px;
+    background: rgba(0,0,0,0.3);
+    border-radius: 8px;
+    font-size: 14px;
+  }
+  #panelHundidos.visible { display: block; }
+  .hundidos-row {
+    display: flex;
+    justify-content: space-around;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .hundidos-box {
+    flex: 1;
+    min-width: 200px;
+    padding: 8px;
+    border-radius: 6px;
+  }
+  .hundidos-box.mios { background: rgba(44, 82, 130, 0.5); }
+  .hundidos-box.rival-box { background: rgba(192, 57, 43, 0.3); }
+  .hundidos-box h4 { margin: 0 0 6px 0; font-size: 13px; opacity: 0.9; }
+  .hundidos-numero { font-size: 28px; font-weight: bold; color: #f1c40f; }
+  .hundidos-total { font-size: 14px; opacity: 0.7; }
+
   #pantallaSala {
     max-width: 500px;
     margin: 60px auto;
@@ -92,13 +118,13 @@
   #btnCopiar.copiado { background: #2ecc71; }
   #estadoMenu { color: #bdc3c7; font-style: italic; margin-top: 10px; }
 
-  /* Tableros */
   .tablero {
     display: grid;
     grid-template-columns: repeat(10, 32px);
     gap: 2px;
     margin: 10px auto;
     width: fit-content;
+    position: relative;
   }
   .celda {
     width: 32px; height: 32px;
@@ -106,15 +132,39 @@
     border: 1px solid #4a6fa5;
     border-radius: 3px;
     transition: background 0.2s;
+    position: relative;
   }
   .celda.barco { background: #7f8c8d; }
+  .celda.barco-hundido { background: #5a3a3a; border-color: #c0392b; }
   .celda.preview { background: #f39c12; opacity: 0.7; }
   .celda.invalid { background: #c0392b; opacity: 0.7; }
   .celda.agua { background: #3498db; }
   .celda.tocado { background: #e74c3c; }
+  .celda.hundido { background: #7b241c; border-color: #f1c40f; }
   .celda.disparar:hover { background: #f39c12; cursor: crosshair; }
+  
+  /* Animación de onda expansiva */
+  .celda.onda-expansiva {
+    animation: ondaExpansiva 0.8s ease-out;
+  }
+  @keyframes ondaExpansiva {
+    0% {
+      background: #f1c40f;
+      transform: scale(1.3);
+      box-shadow: 0 0 10px #f1c40f;
+    }
+    50% {
+      background: #3498db;
+      transform: scale(1.1);
+      box-shadow: 0 0 5px #3498db;
+    }
+    100% {
+      background: #3498db;
+      transform: scale(1);
+      box-shadow: none;
+    }
+  }
 
-  /* Colocación */
   #panelBarcos { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 10px 0; max-width: 600px; margin-left: auto; margin-right: auto; }
   .barco-item {
     display: flex; gap: 2px; padding: 6px; background: #1e3a5f;
@@ -126,12 +176,10 @@
   .barco-celda { width: 18px; height: 18px; background: #7f8c8d; border-radius: 2px; }
   .controles-colocacion { margin: 10px 0; }
 
-  /* Juego */
   #zonaJuego { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-top: 20px; }
   #columnaTableros { display: flex; gap: 30px; flex-wrap: wrap; justify-content: center; }
   .bloque-tablero { background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px; }
 
-  /* Chat */
   #columnaChat {
     width: 280px; background: rgba(0,0,0,0.3); border-radius: 8px; padding: 10px;
     display: flex; flex-direction: column; max-height: 700px;
@@ -144,12 +192,12 @@
   .mensaje.yo { background: #2c5282; text-align: right; }
   .mensaje.rival { background: #4a5568; text-align: left; }
   .mensaje.sistema { background: transparent; color: #f1c40f; font-style: italic; text-align: center; font-size: 12px; }
+  .mensaje.hundido-msg { background: #7b241c; color: #f1c40f; font-weight: bold; text-align: center; font-size: 15px; }
   .mensaje .autor { font-weight: bold; font-size: 12px; display: block; opacity: 0.8; }
   #chatInput { display: flex; gap: 4px; margin-top: 8px; }
   #chatInput input { flex: 1; margin: 0; padding: 8px; }
   #chatInput button { margin: 0; padding: 8px 12px; }
 
-  /* Zona de Revancha */
   #zonaRevancha {
     display: none;
     margin-top: 20px;
@@ -162,8 +210,6 @@
   }
   #zonaRevancha.visible { display: block; }
   #btnPedirRevancha { background: #8e44ad; font-size: 18px; padding: 12px 24px; }
-  #btnAceptarRevancha { background: #27ae60; font-size: 16px; }
-  #btnRechazarRevancha { background: #c0392b; font-size: 16px; }
 
   #log { font-size: 18px; min-height: 24px; color: #f1c40f; }
   #barcosRestantes { font-size: 14px; color: #bdc3c7; }
@@ -214,6 +260,22 @@
 
 <div id="pantallaJuego" style="display:none;">
   <h2 id="turnoInfo">Preparando...</h2>
+  
+  <div id="panelHundidos">
+    <div class="hundidos-row">
+      <div class="hundidos-box rival-box">
+        <h4>🎯 Barcos enemigos hundidos</h4>
+        <span class="hundidos-numero" id="hundidosMios">0</span>
+        <span class="hundidos-total">/ <span id="totalBarcos">10</span></span>
+      </div>
+      <div class="hundidos-box mios">
+        <h4>💀 Tus barcos hundidos</h4>
+        <span class="hundidos-numero" id="hundidosRival">0</span>
+        <span class="hundidos-total">/ <span id="totalBarcos2">10</span></span>
+      </div>
+    </div>
+  </div>
+
   <div id="zonaJuego">
     <div id="columnaTableros">
       <div class="bloque-tablero">
@@ -237,7 +299,6 @@
   <p id="log"></p>
   <p id="barcosRestantes"></p>
   
-  <!-- Zona de Revancha -->
   <div id="zonaRevancha">
     <div id="contenedorPerdedor" style="display:none;">
       <p>💀 Has perdido la partida...</p>
@@ -254,9 +315,6 @@
 </div>
 
 <script>
-// ============================================================
-// 🎵 MÓDULO DE SONIDOS
-// ============================================================
 const Sonido = (() => {
   let ctx = null;
   let muted = false;
@@ -305,13 +363,22 @@ const Sonido = (() => {
   return {
     init,
     toggleMute() { muted = !muted; return muted; },
-    isMuted() { return muted; },
 
     colocar() { init(); tono(880, 0.1, 'square', 0.2); tono(1320, 0.1, 'square', 0.15, 0.05); },
     rotar() { init(); tono(600, 0.06, 'triangle', 0.2); tono(800, 0.06, 'triangle', 0.2, 0.07); },
     error() { init(); tono(150, 0.2, 'sawtooth', 0.2); },
     disparo() { init(); ruido(0.15, 0.15); tono(400, 0.05, 'square', 0.2); tono(200, 0.1, 'square', 0.15, 0.05); },
-    impacto() { init(); ruido(0.4, 0.3); tono(120, 0.3, 'sawtooth', 0.25); tono(80, 0.4, 'sawtooth', 0.2, 0.1); },
+    impacto() { init(); ruido(0.3, 0.25); tono(150, 0.25, 'sawtooth', 0.2); },
+    hundido() {
+      init();
+      ruido(0.6, 0.35);
+      tono(200, 0.4, 'sawtooth', 0.3);
+      tono(120, 0.5, 'sawtooth', 0.3, 0.1);
+      tono(80, 0.6, 'square', 0.25, 0.2);
+      tono(800, 0.15, 'square', 0.2, 0.4);
+      tono(600, 0.15, 'square', 0.2, 0.55);
+      tono(800, 0.2, 'square', 0.25, 0.7);
+    },
     agua() { init(); ruido(0.2, 0.15); tono(600, 0.1, 'sine', 0.15); tono(900, 0.15, 'sine', 0.1, 0.05); },
     victoria() { init(); [523, 659, 784, 1047, 1319].forEach((n, i) => tono(n, 0.2, 'triangle', 0.25, i * 0.12)); },
     derrota() { init(); [784, 659, 523, 392, 262].forEach((n, i) => tono(n, 0.3, 'sine', 0.25, i * 0.2)); },
@@ -323,12 +390,10 @@ const Sonido = (() => {
   };
 })();
 
-// ============================================================
-// 🎮 CONFIGURACIÓN
-// ============================================================
 const TAM = 10;
 const BARCOS = [4, 3, 3, 2, 2, 2, 1, 1, 1, 1];
 const TOTAL_CASILLAS_BARCO = BARCOS.reduce((a, b) => a + b, 0);
+const TOTAL_BARCOS = BARCOS.length;
 
 let miNombre = '';
 let rivalNombre = '';
@@ -349,17 +414,16 @@ let esMiTurno = false;
 let partidaIniciada = false;
 let enlaceGenerado = '';
 
-// ============================================================
-// 🔊 BOTÓN MUTE
-// ============================================================
+let barcosHundidosMios = 0;
+let barcosHundidosRival = 0;
+let barcosHundidosRivalSet = new Set();
+let barcosHundidosMiosSet = new Set();
+
 document.getElementById('btnMute').onclick = () => {
   const muted = Sonido.toggleMute();
   document.getElementById('btnMute').textContent = muted ? '🔇' : '🔊';
 };
 
-// ============================================================
-// 🏆 MARCADOR
-// ============================================================
 function actualizarMarcador() {
   try {
     const v = localStorage.getItem('victorias_' + miNombre) || 0;
@@ -376,9 +440,13 @@ function registrarVictoria() {
   } catch(e) {}
 }
 
-// ============================================================
-// PANTALLA 1: NOMBRE
-// ============================================================
+function actualizarPanelHundidos() {
+  document.getElementById('hundidosMios').textContent = barcosHundidosMios;
+  document.getElementById('hundidosRival').textContent = barcosHundidosRival;
+  document.getElementById('totalBarcos').textContent = TOTAL_BARCOS;
+  document.getElementById('totalBarcos2').textContent = TOTAL_BARCOS;
+}
+
 document.getElementById('btnContinuar').onclick = () => {
   Sonido.init();
   const nombre = document.getElementById('inputNombre').value.trim();
@@ -400,9 +468,6 @@ document.getElementById('btnContinuar').onclick = () => {
   }
 };
 
-// ============================================================
-// PANTALLA 2: SALA
-// ============================================================
 document.getElementById('btnCrear').onclick = iniciarHost;
 
 document.getElementById('btnCopiar').onclick = async () => {
@@ -428,9 +493,6 @@ document.getElementById('btnCopiar').onclick = async () => {
   }
 };
 
-// ============================================================
-// RED
-// ============================================================
 function iniciarHost() {
   Sonido.conexion();
   document.getElementById('btnCrear').disabled = true;
@@ -478,9 +540,6 @@ function configurarConexion() {
   });
 }
 
-// ============================================================
-// PANTALLA 3: COLOCACIÓN
-// ============================================================
 function irAPantallaColocacion() {
   document.getElementById('pantallaSala').style.display = 'none';
   document.getElementById('pantallaColocacion').style.display = 'block';
@@ -490,6 +549,7 @@ function irAPantallaColocacion() {
   document.getElementById('btnPedirRevancha').disabled = false;
   document.getElementById('btnPedirRevancha').textContent = '🔄 Pedir revancha';
   document.getElementById('botonesRevanchaGanador').style.display = 'none';
+  document.getElementById('panelHundidos').classList.remove('visible');
   
   tableroPropio = crearTableroVacio();
   barcosColocados = [];
@@ -497,6 +557,10 @@ function irAPantallaColocacion() {
   orientacion = 'H';
   yoListo = false;
   rivalListo = false;
+  barcosHundidosMios = 0;
+  barcosHundidosRival = 0;
+  barcosHundidosRivalSet = new Set();
+  barcosHundidosMiosSet = new Set();
   renderPanelBarcos();
   renderTableroColocacion();
   actualizarBotonListo();
@@ -685,20 +749,87 @@ function comprobarAmbosListos() {
   if (yoListo && rivalListo) iniciarPartida();
 }
 
-// ============================================================
-// PANTALLA 4: JUEGO
-// ============================================================
+function buscarBarcoEn(f, c, listaBarcos) {
+  for (const barco of listaBarcos) {
+    const casillas = obtenerCasillas(barco.f, barco.c, barco.tam, barco.horizontal);
+    if (casillas.some(([nf, nc]) => nf === f && nc === c)) {
+      return barco;
+    }
+  }
+  return null;
+}
+
+function estaBarcoCompletamenteHundido(barco, tableroDisparos) {
+  const casillas = obtenerCasillas(barco.f, barco.c, barco.tam, barco.horizontal);
+  return casillas.every(([nf, nc]) => tableroDisparos[nf][nc] === 2);
+}
+
+// Obtener casillas adyacentes al barco (para marcar como agua)
+function obtenerCasillasAdyacentes(barco) {
+  const casillasBarco = obtenerCasillas(barco.f, barco.c, barco.tam, barco.horizontal);
+  const adyacentes = new Set();
+  
+  for (const [nf, nc] of casillasBarco) {
+    // Revisar las 8 direcciones alrededor de cada casilla del barco
+    for (let df = -1; df <= 1; df++) {
+      for (let dc = -1; dc <= 1; dc++) {
+        if (df === 0 && dc === 0) continue;
+        const af = nf + df;
+        const ac = nc + dc;
+        if (af >= 0 && af < TAM && ac >= 0 && ac < TAM) {
+          // Solo añadir si no es parte del propio barco
+          const esParteDelBarco = casillasBarco.some(([cf, cc]) => cf === af && cc === ac);
+          if (!esParteDelBarco) {
+            adyacentes.add(`${af},${ac}`);
+          }
+        }
+      }
+    }
+  }
+  
+  return Array.from(adyacentes).map(s => {
+    const [f, c] = s.split(',').map(Number);
+    return [f, c];
+  });
+}
+
+// Aplicar animación de onda expansiva a casillas adyacentes
+function animarOndaExpansiva(divId, casillasAdyacentes) {
+  const div = document.getElementById(divId);
+  const celdas = div.querySelectorAll('.celda');
+  
+  casillasAdyacentes.forEach(([f, c], index) => {
+    const idx = f * TAM + c;
+    if (celdas[idx]) {
+      // Retraso escalonado para efecto de onda
+      setTimeout(() => {
+        celdas[idx].classList.add('onda-expansiva');
+        // Quitar la clase después de la animación
+        setTimeout(() => {
+          celdas[idx].classList.remove('onda-expansiva');
+        }, 800);
+      }, index * 30);
+    }
+  });
+}
+
 function iniciarPartida() {
   disparosRecibidos = crearTableroVacio();
   disparosHechos = crearTableroVacio();
   esMiTurno = soyHost;
   partidaIniciada = true;
+  barcosHundidosMios = 0;
+  barcosHundidosRival = 0;
+  barcosHundidosRivalSet = new Set();
+  barcosHundidosMiosSet = new Set();
 
   document.querySelectorAll('.nombreRival').forEach(e => e.textContent = rivalNombre);
   document.querySelectorAll('.nombreYo').forEach(e => e.textContent = miNombre);
 
   document.getElementById('pantallaColocacion').style.display = 'none';
   document.getElementById('pantallaJuego').style.display = 'block';
+  document.getElementById('panelHundidos').classList.add('visible');
+  actualizarPanelHundidos();
 
   Sonido.inicio();
   agregarMensajeChat('sistema', '🏁 ¡Comienza la batalla!');
@@ -720,12 +851,25 @@ function renderTablero(divId, tablero, esEnemigo) {
       const valor = tablero[f][c];
 
       if (!esEnemigo) {
-        if (valor === 1 && disparosRecibidos[f][c] === 0) celda.classList.add('barco');
+        const barco = buscarBarcoEn(f, c, barcosColocados);
+        const estaHundido = barco && barcosHundidosRivalSet.has(barco.indice);
+        
+        if (valor === 1 && disparosRecibidos[f][c] === 0) {
+          celda.classList.add(estaHundido ? 'barco-hundido' : 'barco');
+        }
         if (disparosRecibidos[f][c] === 1) celda.classList.add('agua');
-        if (disparosRecibidos[f][c] === 2) celda.classList.add('tocado');
+        if (disparosRecibidos[f][c] === 2) {
+          celda.classList.add(estaHundido ? 'hundido' : 'tocado');
+        }
       } else {
         if (valor === 1) celda.classList.add('agua');
-        if (valor === 2) celda.classList.add('tocado');
+        if (valor === 2) {
+          if (barcosHundidosMiosSet.has(`${f},${c}`)) {
+            celda.classList.add('hundido');
+          } else {
+            celda.classList.add('tocado');
+          }
+        }
         if (valor === 0 && esMiTurno && partidaIniciada) {
           celda.classList.add('disparar');
           celda.onclick = () => disparar(f, c);
@@ -741,6 +885,7 @@ function actualizarVista() {
   renderTablero('enemigoTablero', disparosHechos, true);
   document.getElementById('turnoInfo').textContent =
     esMiTurno ? `🎯 Turno de ${miNombre}` : `⏳ Turno de ${rivalNombre}`;
+  actualizarPanelHundidos();
 }
 
 function contarTocados(tablero) {
@@ -804,9 +949,6 @@ function disparar(f, c) {
   document.getElementById('log').textContent = 'Disparando...';
 }
 
-// ============================================================
-// 🔄 REVANCHA
-// ============================================================
 document.getElementById('btnPedirRevancha').onclick = () => {
   Sonido.revancha();
   conexion.send({ tipo: 'pedir_revancha' });
@@ -836,14 +978,11 @@ function reiniciarParaRevancha() {
   irAPantallaColocacion();
 }
 
-// ============================================================
-// CHAT
-// ============================================================
 function agregarMensajeChat(tipo, texto, autor) {
   const div = document.getElementById('chatMensajes');
   const msg = document.createElement('div');
   msg.className = 'mensaje ' + tipo;
-  if (tipo === 'sistema') {
+  if (tipo === 'sistema' || tipo === 'hundido-msg') {
     msg.textContent = texto;
   } else {
     const a = document.createElement('span');
@@ -874,9 +1013,6 @@ document.getElementById('inputChat').addEventListener('keypress', e => {
   if (e.key === 'Enter') enviarChat();
 });
 
-// ============================================================
-// MENSAJERÍA
-// ============================================================
 function manejarMensaje(data) {
   if (data.tipo === 'hola') {
     rivalNombre = data.nombre;
@@ -899,23 +1035,93 @@ function manejarMensaje(data) {
   else if (data.tipo === 'disparo') {
     const tocado = tableroPropio[data.f][data.c] === 1;
     disparosRecibidos[data.f][data.c] = tocado ? 2 : 1;
-    if (tocado) Sonido.impacto(); else Sonido.agua();
+    
+    if (tocado) {
+      const barco = buscarBarcoEn(data.f, data.c, barcosColocados);
+      if (barco && !barcosHundidosRivalSet.has(barco.indice)) {
+        if (estaBarcoCompletamenteHundido(barco, disparosRecibidos)) {
+          barcosHundidosRivalSet.add(barco.indice);
+          barcosHundidosRival++;
+          Sonido.hundido();
+          const msg = `💥 ¡${rivalNombre} ha HUNDIDO tu barco de ${barco.tam} casillas!`;
+          agregarMensajeChat('hundido-msg', msg);
+          document.getElementById('log').textContent = msg;
+          
+          // Obtener casillas adyacentes y marcarlas como agua
+          const casillasAdyacentes = obtenerCasillasAdyacentes(barco);
+          casillasAdyacentes.forEach(([af, ac]) => {
+            if (disparosRecibidos[af][ac] === 0) {
+              disparosRecibidos[af][ac] = 1; // Marcar como agua
+            }
+          });
+          
+          // Enviar info al rival para que también marque
+          const casillasBarco = obtenerCasillas(barco.f, barco.c, barco.tam, barco.horizontal);
+          conexion.send({ 
+            tipo: 'barco_hundido', 
+            tam: barco.tam, 
+            casillas: casillasBarco,
+            adyacentes: casillasAdyacentes
+          });
+          
+          // Animar onda expansiva en mi tablero
+          setTimeout(() => {
+            animarOndaExpansiva('miTablero', casillasAdyacentes);
+          }, 100);
+        } else {
+          Sonido.impacto();
+          document.getElementById('log').textContent = `💥 ¡${rivalNombre} te ha dado!`;
+        }
+      } else {
+        Sonido.impacto();
+        document.getElementById('log').textContent = `💥 ¡${rivalNombre} te ha dado!`;
+      }
+    } else {
+      Sonido.agua();
+      document.getElementById('log').textContent = `💦 ${rivalNombre} ha fallado`;
+    }
+    
     conexion.send({ tipo: 'resultado', f: data.f, c: data.c, tocado });
-    actualizarVista();
-    document.getElementById('log').textContent =
-      tocado ? `💥 ¡${rivalNombre} te ha dado!` : `💦 ${rivalNombre} ha fallado`;
-    esMiTurno = !tocado;
     actualizarVista();
     comprobarVictoria();
   }
   else if (data.tipo === 'resultado') {
     disparosHechos[data.f][data.c] = data.tocado ? 2 : 1;
-    if (data.tocado) Sonido.impacto(); else Sonido.agua();
-    document.getElementById('log').textContent =
-      data.tocado ? '🎯 ¡Impacto!' : '💦 Has fallado';
+    if (data.tocado) {
+      Sonido.impacto();
+      document.getElementById('log').textContent = '🎯 ¡Impacto!';
+    } else {
+      Sonido.agua();
+      document.getElementById('log').textContent = '💦 Has fallado';
+    }
     esMiTurno = data.tocado;
     actualizarVista();
     comprobarVictoria();
+  }
+  else if (data.tipo === 'barco_hundido') {
+    data.casillas.forEach(([f, c]) => {
+      barcosHundidosMiosSet.add(`${f},${c}`);
+    });
+    
+    // Marcar casillas adyacentes como agua
+    if (data.adyacentes) {
+      data.adyacentes.forEach(([af, ac]) => {
+        if (disparosHechos[af][ac] === 0) {
+          disparosHechos[af][ac] = 1; // Marcar como agua
+        }
+      });
+      
+      // Animar onda expansiva en tablero enemigo
+      setTimeout(() => {
+        animarOndaExpansiva('enemigoTablero', data.adyacentes);
+      }, 100);
+    }
+    
+    barcosHundidosMios++;
+    Sonido.hundido();
+    const msg = `🎯 ¡Has HUNDIDO el barco enemigo de ${data.tam} casillas!`;
+    agregarMensajeChat('hundido-msg', msg);
+    actualizarVista();
   }
   else if (data.tipo === 'pedir_revancha') {
     Sonido.revancha();

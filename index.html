@@ -201,7 +201,7 @@
   #barcosRestantes { font-size: 14px; color: #bdc3c7; }
 
   /* =========================================
-     MODAL DE REVANCHA (Corregido)
+     MODAL DE REVANCHA
      ========================================= */
   #modalOverlay {
     position: fixed;
@@ -226,7 +226,7 @@
     box-shadow: 0 15px 40px rgba(0,0,0,0.15);
     transform: scale(0.8);
     transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    text-align: center; /* Centrado simple y robusto */
+    text-align: center;
     min-width: 320px;
   }
   #modalOverlay.visible #modalCaja {
@@ -245,6 +245,14 @@
   }
   #btnModalAceptar { background: #27ae60; }
   #btnModalRechazar { background: #95a5a6; }
+
+  /* Texto nuevo para el ganador */
+  #modalGanadorTexto {
+    color: #2c3e50;
+    font-size: 20px;
+    font-weight: bold;
+    margin: 0 0 20px 0;
+  }
 
   @media (max-width: 900px) {
     .tablero { grid-template-columns: repeat(10, 26px); }
@@ -346,6 +354,7 @@
       <button id="btnModalPedirRevancha">Pedir la revancha</button>
     </div>
     <div id="modalGanador" style="display:none;">
+      <p id="modalGanadorTexto"></p>
       <button id="btnModalAceptar">Aceptar</button>
       <button id="btnModalRechazar">Rechazar</button>
     </div>
@@ -742,7 +751,7 @@ function intentarColocar(f, c) {
     return;
   }
   const tam = BARCOS[idxBarco];
-  const horiz = orientacion === 'H';
+  const horiz = orientacion = 'H';
   if (!cabeBarco(f, c, tam, horiz)) {
     Sonido.error();
     document.getElementById('estadoColocacion').textContent = '❌ No cabe aquí o toca otro barco';
@@ -1187,7 +1196,9 @@ function manejarMensaje(data) {
   else if (data.tipo === 'pedir_revancha') {
     Sonido.revancha();
     document.getElementById('modalPerdedor').style.display = 'none';
-    document.getElementById('modalGanador').style.display = 'block'; // CORREGIDO: era 'flex'
+    document.getElementById('modalGanador').style.display = 'block';
+    // AQUÍ SE INYECTA EL NOMBRE DEL RIVAL
+    document.getElementById('modalGanadorTexto').textContent = `${rivalNombre} pide revancha`;
     document.getElementById('modalOverlay').classList.add('visible');
   }
   else if (data.tipo === 'aceptar_revancha') {

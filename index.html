@@ -143,7 +143,6 @@
   .celda.hundido { background: #7b241c; border-color: #f1c40f; }
   .celda.disparar:hover { background: #f39c12; cursor: crosshair; }
   
-  /* Animación de onda expansiva */
   .celda.onda-expansiva {
     animation: ondaExpansiva 0.8s ease-out;
   }
@@ -202,13 +201,13 @@
   #barcosRestantes { font-size: 14px; color: #bdc3c7; }
 
   /* =========================================
-     MODAL DE REVANCHA (Limpio y Centrado)
+     MODAL DE REVANCHA (Corregido)
      ========================================= */
   #modalOverlay {
     position: fixed;
     top: 0; left: 0; width: 100%; height: 100%;
-    background: rgba(255, 255, 255, 0.15); /* Velo casi transparente */
-    backdrop-filter: blur(3px); /* Desenfoque sutil del fondo */
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(3px);
     z-index: 1000;
     display: none;
     justify-content: center;
@@ -227,9 +226,8 @@
     box-shadow: 0 15px 40px rgba(0,0,0,0.15);
     transform: scale(0.8);
     transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    text-align: center; /* Centrado simple y robusto */
+    min-width: 320px;
   }
   #modalOverlay.visible #modalCaja {
     transform: scale(1);
@@ -256,11 +254,9 @@
   @media (max-width: 500px) {
     #modalCaja { 
       padding: 20px; 
-      flex-direction: column; 
-      gap: 10px; 
       width: 90%;
     }
-    #modalCaja button { margin: 5px 0; width: 100%; }
+    #modalCaja button { margin: 5px 0; width: 100%; display: block; }
   }
 </style>
 </head>
@@ -357,9 +353,6 @@
 </div>
 
 <script>
-// ============================================================
-// 🎵 MÓDULO DE SONIDOS HÍBRIDO (MP3 + Sintetizador)
-// ============================================================
 const Sonido = (() => {
   let ctx = null;
   let muted = false;
@@ -468,9 +461,6 @@ const Sonido = (() => {
   };
 })();
 
-// ============================================================
-// 🎮 CONFIGURACIÓN DEL JUEGO
-// ============================================================
 const TAM = 10;
 const BARCOS = [4, 3, 3, 2, 2, 2, 1, 1, 1, 1];
 const TOTAL_CASILLAS_BARCO = BARCOS.reduce((a, b) => a + b, 0);
@@ -500,17 +490,11 @@ let barcosHundidosRival = 0;
 let barcosHundidosRivalSet = new Set();
 let barcosHundidosMiosSet = new Set();
 
-// ============================================================
-// 🔊 BOTÓN MUTE
-// ============================================================
 document.getElementById('btnMute').onclick = () => {
   const muted = Sonido.toggleMute();
   document.getElementById('btnMute').textContent = muted ? '🔇' : '🔊';
 };
 
-// ============================================================
-// 🏆 MARCADOR
-// ============================================================
 function actualizarMarcador() {
   try {
     const v = localStorage.getItem('victorias_' + miNombre) || 0;
@@ -534,9 +518,6 @@ function actualizarPanelHundidos() {
   document.getElementById('totalBarcos2').textContent = TOTAL_BARCOS;
 }
 
-// ============================================================
-// PANTALLA 1: NOMBRE
-// ============================================================
 document.getElementById('btnContinuar').onclick = () => {
   Sonido.desbloquearAudio();
   const nombre = document.getElementById('inputNombre').value.trim();
@@ -558,9 +539,6 @@ document.getElementById('btnContinuar').onclick = () => {
   }
 };
 
-// ============================================================
-// PANTALLA 2: SALA
-// ============================================================
 document.getElementById('btnCrear').onclick = iniciarHost;
 
 document.getElementById('btnCopiar').onclick = async () => {
@@ -586,9 +564,6 @@ document.getElementById('btnCopiar').onclick = async () => {
   }
 };
 
-// ============================================================
-// RED
-// ============================================================
 function iniciarHost() {
   Sonido.conexion();
   document.getElementById('btnCrear').disabled = true;
@@ -636,14 +611,10 @@ function configurarConexion() {
   });
 }
 
-// ============================================================
-// PANTALLA 3: COLOCACIÓN
-// ============================================================
 function irAPantallaColocacion() {
   document.getElementById('pantallaSala').style.display = 'none';
   document.getElementById('pantallaColocacion').style.display = 'block';
   
-  // Resetear modal
   document.getElementById('modalOverlay').classList.remove('visible');
   document.getElementById('modalPerdedor').style.display = 'none';
   document.getElementById('modalGanador').style.display = 'none';
@@ -848,9 +819,6 @@ function comprobarAmbosListos() {
   if (yoListo && rivalListo) iniciarPartida();
 }
 
-// ============================================================
-// 🔍 DETECCIÓN DE HUNDIMIENTO Y ONDA EXPANSIVA
-// ============================================================
 function buscarBarcoEn(f, c, listaBarcos) {
   for (const barco of listaBarcos) {
     const casillas = obtenerCasillas(barco.f, barco.c, barco.tam, barco.horizontal);
@@ -909,9 +877,6 @@ function animarOndaExpansiva(divId, casillasAdyacentes) {
   });
 }
 
-// ============================================================
-// PANTALLA 4: JUEGO
-// ============================================================
 function iniciarPartida() {
   disparosRecibidos = crearTableroVacio();
   disparosHechos = crearTableroVacio();
@@ -1007,7 +972,7 @@ function comprobarVictoria() {
     Sonido.victoria();
     registrarVictoria();
     agregarMensajeChat('sistema', `🏆 ¡${miNombre} ha ganado la partida!`);
-    mostrarModalRevancha(true); // GANADOR: No muestra nada
+    mostrarModalRevancha(true); 
     partidaIniciada = false;
     return true;
   }
@@ -1016,26 +981,21 @@ function comprobarVictoria() {
     document.getElementById('turnoInfo').textContent = '💀 Derrota...';
     Sonido.derrota();
     agregarMensajeChat('sistema', `💀 ¡${rivalNombre} ha ganado la partida!`);
-    mostrarModalRevancha(false); // PERDEDOR: Muestra el modal
+    mostrarModalRevancha(false); 
     partidaIniciada = false;
     return true;
   }
   return false;
 }
 
-// ============================================================
-// 🔄 MODAL DE REVANCHA
-// ============================================================
 function mostrarModalRevancha(heGanado) {
   const overlay = document.getElementById('modalOverlay');
   const perdedor = document.getElementById('modalPerdedor');
   const ganador = document.getElementById('modalGanador');
   
   if (heGanado) {
-    // El ganador no ve nada hasta que el rival pida la revancha
     return; 
   } else {
-    // El perdedor ve el botón inmediatamente
     perdedor.style.display = 'block';
     ganador.style.display = 'none';
     overlay.classList.add('visible');
@@ -1051,7 +1011,6 @@ function reiniciarParaRevancha() {
   irAPantallaColocacion();
 }
 
-// Eventos del Modal
 document.getElementById('btnModalPedirRevancha').onclick = () => {
   Sonido.revancha();
   conexion.send({ tipo: 'pedir_revancha' });
@@ -1083,9 +1042,6 @@ function disparar(f, c) {
   document.getElementById('log').textContent = 'Esperando respuesta...';
 }
 
-// ============================================================
-// CHAT
-// ============================================================
 function agregarMensajeChat(tipo, texto, autor) {
   const div = document.getElementById('chatMensajes');
   const msg = document.createElement('div');
@@ -1121,9 +1077,6 @@ document.getElementById('inputChat').addEventListener('keypress', e => {
   if (e.key === 'Enter') enviarChat();
 });
 
-// ============================================================
-// MENSAJERÍA Y LÓGICA DE TURNOS
-// ============================================================
 function manejarMensaje(data) {
   if (data.tipo === 'hola') {
     rivalNombre = data.nombre;
@@ -1232,10 +1185,9 @@ function manejarMensaje(data) {
     actualizarVista();
   }
   else if (data.tipo === 'pedir_revancha') {
-    // Al ganador le aparece el modal SOLO cuando el rival lo pide
     Sonido.revancha();
     document.getElementById('modalPerdedor').style.display = 'none';
-    document.getElementById('modalGanador').style.display = 'flex';
+    document.getElementById('modalGanador').style.display = 'block'; // CORREGIDO: era 'flex'
     document.getElementById('modalOverlay').classList.add('visible');
   }
   else if (data.tipo === 'aceptar_revancha') {

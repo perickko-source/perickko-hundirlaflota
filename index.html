@@ -35,70 +35,37 @@
   button:hover:not(:disabled) { transform: scale(1.05); }
   button:disabled { background: #555; cursor: not-allowed; }
 
-  /* Botón Deshacer */
-  #btnDeshacer { background: #7f8c8d; }
-  #btnDeshacer:hover:not(:disabled) { background: #95a5a6; }
-
-  #btnMute {
-    position: fixed;
-    top: 15px;
-    right: 15px;
-    background: #2c5282;
-    padding: 8px 12px;
-    font-size: 20px;
-    z-index: 100;
-  }
-
-  #marcador {
-    position: fixed;
-    top: 15px;
-    left: 15px;
-    background: rgba(0,0,0,0.4);
-    padding: 8px 16px;
-    border-radius: 20px;
-    font-size: 16px;
-    font-weight: bold;
-    color: #f1c40f;
-    z-index: 100;
-    display: none;
-  }
-
-  #temporizador {
-    position: fixed;
-    top: 60px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: rgba(0,0,0,0.6);
-    padding: 10px 20px;
-    border-radius: 25px;
-    font-size: 24px;
-    font-weight: bold;
-    color: #f1c40f;
-    z-index: 100;
-    display: none;
-    border: 2px solid #f1c40f;
-    transition: all 0.3s ease;
-  }
+  #btnMute { position: fixed; top: 15px; right: 15px; background: #2c5282; padding: 8px 12px; font-size: 20px; z-index: 100; }
+  #marcador { position: fixed; top: 15px; left: 15px; background: rgba(0,0,0,0.4); padding: 8px 16px; border-radius: 20px; font-size: 16px; font-weight: bold; color: #f1c40f; z-index: 100; display: none; }
+  #temporizador { position: fixed; top: 60px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.6); padding: 10px 20px; border-radius: 25px; font-size: 24px; font-weight: bold; color: #f1c40f; z-index: 100; display: none; border: 2px solid #f1c40f; transition: all 0.3s ease; }
   #temporizador.visible { display: block; }
-  #temporizador.urgente {
-    color: #e74c3c;
-    border-color: #e74c3c;
-    animation: parpadeo 0.5s ease-in-out infinite;
-  }
-  @keyframes parpadeo {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.5; }
-  }
+  #temporizador.urgente { color: #e74c3c; border-color: #e74c3c; animation: parpadeo 0.5s ease-in-out infinite; }
+  @keyframes parpadeo { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
 
-  #panelHundidos {
-    display: none;
-    max-width: 500px;
-    margin: 10px auto;
-    padding: 10px;
-    background: rgba(0,0,0,0.3);
-    border-radius: 8px;
-    font-size: 14px;
+  /* Panel de Arsenal */
+  #panelArsenal {
+    max-width: 500px; margin: 10px auto; padding: 10px;
+    background: rgba(241, 196, 15, 0.1); border: 1px solid #f1c40f;
+    border-radius: 8px; font-size: 14px; display: none;
   }
+  #panelArsenal.visible { display: block; }
+  #contenidoArsenal { display: flex; justify-content: center; gap: 15px; align-items: center; flex-wrap: wrap; margin-top: 5px; }
+  .arma-item { font-size: 24px; background: rgba(0,0,0,0.3); padding: 5px 10px; border-radius: 6px; }
+  .caja-misteriosa { font-size: 24px; background: rgba(0,0,0,0.3); padding: 5px 10px; border-radius: 6px; animation: latido 1.5s infinite; }
+  @keyframes latido { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+
+  /* Selector de Armas en Juego */
+  #selectorArmas {
+    display: none; justify-content: center; gap: 10px; margin: 10px 0;
+  }
+  #selectorArmas.visible { display: flex; }
+  .arma-btn {
+    background: #34495e; padding: 8px 16px; border-radius: 6px; font-size: 16px;
+  }
+  .arma-btn.activa { background: #e67e22; border: 2px solid #f1c40f; }
+  .arma-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  #panelHundidos { display: none; max-width: 500px; margin: 10px auto; padding: 10px; background: rgba(0,0,0,0.3); border-radius: 8px; font-size: 14px; }
   #panelHundidos.visible { display: block; }
   .hundidos-row { display: flex; justify-content: space-around; gap: 20px; flex-wrap: wrap; }
   .hundidos-box { flex: 1; min-width: 200px; padding: 8px; border-radius: 6px; }
@@ -128,6 +95,7 @@
   .celda.tocado { background: #e74c3c; }
   .celda.hundido { background: #7b241c; border-color: #f1c40f; }
   .celda.disparar:hover { background: #f39c12; cursor: crosshair; }
+  .celda.burro-target:hover { background: #8e44ad; cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"><text y="15" font-size="15">🫏</text></svg>'), crosshair; }
   
   .celda.onda-expansiva { animation: ondaExpansiva 0.8s ease-out; }
   @keyframes ondaExpansiva {
@@ -143,6 +111,7 @@
   .barco-item.colocado { opacity: 0.3; cursor: not-allowed; }
   .barco-celda { width: 18px; height: 18px; background: #7f8c8d; border-radius: 2px; }
   .controles-colocacion { margin: 10px 0; }
+  #btnDeshacer { background: #7f8c8d; }
 
   #zonaJuego { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-top: 20px; }
   #columnaTableros { display: flex; gap: 30px; flex-wrap: wrap; justify-content: center; }
@@ -165,18 +134,23 @@
 
   #canvasParticulas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; }
 
-  #modalOverlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(3px); z-index: 1000; display: none; justify-content: center; align-items: center; opacity: 0; transition: opacity 0.3s ease; }
-  #modalOverlay.visible { display: flex; opacity: 1; }
-  #modalCaja { background: #ffffff; padding: 30px 40px; border-radius: 16px; box-shadow: 0 15px 40px rgba(0,0,0,0.15); transform: scale(0.8); transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); text-align: center; min-width: 320px; }
-  #modalOverlay.visible #modalCaja { transform: scale(1); }
-  #modalCaja button { margin: 0 10px; padding: 14px 28px; font-size: 16px; border-radius: 8px; }
+  /* Modales */
+  .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(3px); z-index: 1000; display: none; justify-content: center; align-items: center; opacity: 0; transition: opacity 0.3s ease; }
+  .modal-overlay.visible { display: flex; opacity: 1; }
+  .modal-caja { background: #ffffff; padding: 30px 40px; border-radius: 16px; box-shadow: 0 15px 40px rgba(0,0,0,0.15); transform: scale(0.8); transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); text-align: center; min-width: 320px; color: #2c3e50; }
+  .modal-overlay.visible .modal-caja { transform: scale(1); }
+  .modal-caja button { margin: 0 10px; padding: 14px 28px; font-size: 16px; border-radius: 8px; }
   #btnModalPedirRevancha { background: #e67e22; font-size: 18px; padding: 16px 32px; }
   #btnModalAceptar { background: #27ae60; }
   #btnModalRechazar { background: #95a5a6; }
   #modalGanadorTexto { color: #2c3e50; font-size: 20px; font-weight: bold; margin: 0 0 20px 0; }
+  
+  #modalRevelacionTexto { font-size: 24px; font-weight: bold; margin-bottom: 10px; color: #e67e22; }
+  #modalRevelacionDesc { font-size: 16px; margin-bottom: 20px; }
+  #imgRevelacionArma { width: 80px; height: 80px; object-fit: contain; margin: 10px 0; }
 
   @media (max-width: 900px) { .tablero { grid-template-columns: repeat(10, 26px); } .celda { width: 26px; height: 26px; } #columnaChat { width: 100%; max-width: 400px; } }
-  @media (max-width: 500px) { #modalCaja { padding: 20px; width: 90%; } #modalCaja button { margin: 5px 0; width: 100%; display: block; } }
+  @media (max-width: 500px) { .modal-caja { padding: 20px; width: 90%; } .modal-caja button { margin: 5px 0; width: 100%; display: block; } }
 </style>
 </head>
 <body>
@@ -207,6 +181,13 @@
   <h2>🚢 Coloca tu flota</h2>
   <p id="instruccionColocacion">Selecciona un barco y haz click en el tablero</p>
   <p style="font-size: 12px; color: #bdc3c7;">⚠️ Los barcos no pueden tocarse entre sí</p>
+  
+  <!-- Panel de Arsenal -->
+  <div id="panelArsenal">
+    <h3>🎒 Arsenal de Sesión (<span id="victoriasSesionDisplay">0</span> victorias)</h3>
+    <div id="contenidoArsenal"></div>
+  </div>
+
   <div id="panelBarcos"></div>
   <div class="controles-colocacion">
     <button id="btnRotar">🔄 Rotar (Horizontal)</button>
@@ -220,6 +201,13 @@
 
 <div id="pantallaJuego" style="display:none;">
   <h2 id="turnoInfo">Preparando...</h2>
+  
+  <!-- Selector de Armas -->
+  <div id="selectorArmas">
+    <button id="btnArmaCanon" class="arma-btn activa">🎯 Cañón</button>
+    <button id="btnArmaBurro" class="arma-btn" disabled>🫏 Burro (0)</button>
+  </div>
+
   <div id="panelHundidos">
     <div class="hundidos-row">
       <div class="hundidos-box rival-box">
@@ -234,6 +222,7 @@
       </div>
     </div>
   </div>
+
   <div id="zonaJuego">
     <div id="columnaTableros">
       <div class="bloque-tablero">
@@ -259,9 +248,11 @@
 </div>
 
 <canvas id="canvasParticulas"></canvas>
+<img id="imgBurro" src="burro.png" style="display:none;">
 
-<div id="modalOverlay">
-  <div id="modalCaja">
+<!-- Modal Revancha -->
+<div id="modalOverlay" class="modal-overlay">
+  <div class="modal-caja">
     <div id="modalPerdedor" style="display:none;">
       <button id="btnModalPedirRevancha">Pedir la revancha</button>
     </div>
@@ -273,10 +264,25 @@
   </div>
 </div>
 
+<!-- Modal Revelación de Arma -->
+<div id="modalRevelacion" class="modal-overlay">
+  <div class="modal-caja">
+    <h2>🎉 ¡NUEVA ARMA DESBLOQUEADA!</h2>
+    <img id="imgRevelacionArma" src="burro.png">
+    <p id="modalRevelacionTexto">🫏 ¡Has conseguido el BURRO!</p>
+    <p id="modalRevelacionDesc">Cae del cielo y aplasta un barco enemigo.</p>
+    <button id="btnCerrarRevelacion" style="background:#27ae60;">¡Genial, a por ellos!</button>
+  </div>
+</div>
+
 <script>
+// ============================================================
+// 🎆 SISTEMA DE PARTÍCULAS Y EFECTOS
+// ============================================================
 const canvas = document.getElementById('canvasParticulas');
 const ctx = canvas.getContext('2d');
 let particulas = [];
+let efectosEspeciales = []; // Para el burro y otros
 
 function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
 window.addEventListener('resize', resizeCanvas);
@@ -294,16 +300,93 @@ class Particula {
   dibujar() { ctx.save(); ctx.globalAlpha = this.vida; ctx.fillStyle = this.color; ctx.beginPath(); ctx.arc(this.x, this.y, this.tamano, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
 }
 
-function crearExplosion(x, y, tipo, cantidad = 30) { for (let i = 0; i < cantidad; i++) particulas.push(new Particula(x, y, tipo)); }
-function animarParticulas() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  for (let i = particulas.length - 1; i >= 0; i--) { const p = particulas[i]; p.actualizar(); p.dibujar(); if (p.vida <= 0) particulas.splice(i, 1); }
-  requestAnimationFrame(animarParticulas);
+// Clase para el Burro volador
+class EfectoBurro {
+  constructor(columna, esMiTablero, callbackFin) {
+    this.columna = columna;
+    this.esMiTablero = esMiTablero;
+    this.callbackFin = callbackFin;
+    
+    const divId = esMiTablero ? 'miTablero' : 'enemigoTablero';
+    const posSuperior = obtenerPosicionCelda(divId, 0, columna);
+    const posInferior = obtenerPosicionCelda(divId, 9, columna);
+    
+    this.x = posSuperior.x;
+    this.y = -100; // Empieza fuera de la pantalla
+    this.targetY = posInferior.y + 20; // Suelo
+    this.vy = 0;
+    this.gravedad = 0.6;
+    this.rebotes = 0;
+    this.maxRebotes = 3;
+    this.terminado = false;
+    this.angulo = 0;
+    
+    // Ajuste de imagen sin distorsión (1268x1241)
+    const tamBase = 70;
+    const aspectRatio = 1241 / 1268;
+    this.w = tamBase;
+    this.h = tamBase * aspectRatio;
+  }
+  
+  actualizar() {
+    if (this.terminado) return;
+    
+    this.vy += this.gravedad;
+    this.y += this.vy;
+    this.angulo += this.vy * 0.05; // Rotación al caer
+    
+    if (this.y >= this.targetY) {
+      this.y = this.targetY;
+      this.vy = -this.vy * 0.5; // Rebote con pérdida de energía
+      this.rebotes++;
+      Sonido.burro(); // ¡Ia-ia! en cada rebote
+      
+      if (this.rebotes >= this.maxRebotes) {
+        this.terminado = true;
+        if (this.callbackFin) this.callbackFin();
+      }
+    }
+  }
+  
+  dibujar() {
+    if (!imgBurro.complete) return;
+    ctx.save();
+    ctx.translate(this.x, this.y);
+    ctx.rotate(this.angulo);
+    ctx.drawImage(imgBurro, -this.w/2, -this.h, this.w, this.h);
+    ctx.restore();
+  }
 }
-animarParticulas();
+
+function crearExplosion(x, y, tipo, cantidad = 30) { for (let i = 0; i < cantidad; i++) particulas.push(new Particula(x, y, tipo)); }
+
+function animarLoop() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  
+  for (let i = particulas.length - 1; i >= 0; i--) { 
+    const p = particulas[i]; p.actualizar(); p.dibujar(); 
+    if (p.vida <= 0) particulas.splice(i, 1); 
+  }
+  
+  for (let i = efectosEspeciales.length - 1; i >= 0; i--) {
+    const e = efectosEspeciales[i];
+    e.actualizar();
+    e.dibujar();
+    if (e.terminado && e.rebotes >= e.maxRebotes) {
+      // Pequeño delay para que se vea el impacto final
+      setTimeout(() => efectosEspeciales.splice(i, 1), 500);
+    }
+  }
+  
+  requestAnimationFrame(animarLoop);
+}
+animarLoop();
+
+const imgBurro = document.getElementById('imgBurro');
 
 function obtenerPosicionCelda(divId, f, c) {
   const div = document.getElementById(divId);
+  if (!div) return { x: 0, y: 0 };
   const rect = div.getBoundingClientRect();
   const tamCelda = 32; const gap = 2;
   const x = rect.left + c * (tamCelda + gap) + tamCelda / 2;
@@ -311,9 +394,16 @@ function obtenerPosicionCelda(divId, f, c) {
   return { x, y };
 }
 
+// ============================================================
+// 🎵 MÓDULO DE SONIDOS
+// ============================================================
 const Sonido = (() => {
   let ctx = null; let muted = false; let audioDesbloqueado = false;
-  const mp3 = { agua: new Audio('agua.mp3'), disparo: new Audio('disparo.mp3'), hundido: new Audio('hundido.mp3'), impacto: new Audio('impacto.mp3') };
+  const mp3 = { 
+    agua: new Audio('agua.mp3'), disparo: new Audio('disparo.mp3'), 
+    hundido: new Audio('hundido.mp3'), impacto: new Audio('impacto.mp3'),
+    burro: new Audio('burro.mp3')
+  };
   Object.values(mp3).forEach(a => { a.preload = 'auto'; a.volume = 1.0; });
   const mp3Disponibles = {};
   Object.entries(mp3).forEach(([nombre, audio]) => {
@@ -328,19 +418,12 @@ const Sonido = (() => {
     gain.gain.linearRampToValueAtTime(volumen, t + 0.01); gain.gain.exponentialRampToValueAtTime(0.001, t + duracion);
     osc.connect(gain); gain.connect(ctx.destination); osc.start(t); osc.stop(t + duracion);
   }
-  function ruido(duracion, volumen = 0.2, delay = 0) {
-    if (muted || !ctx) return; const t = ctx.currentTime + delay; const bufferSize = ctx.sampleRate * duracion;
-    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate); const data = buffer.getChannelData(0);
-    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
-    const src = ctx.createBufferSource(); src.buffer = buffer; const gain = ctx.createGain();
-    gain.gain.setValueAtTime(volumen, t); gain.gain.exponentialRampToValueAtTime(0.001, t + duracion);
-    src.connect(gain); gain.connect(ctx.destination); src.start(t);
-  }
   function playMP3(nombre) { if (muted) return; if (!mp3Disponibles[nombre]) return; const audio = mp3[nombre]; audio.currentTime = 0; audio.play().catch(e => console.warn('Error MP3:', e)); }
   return {
     init, desbloquearAudio, toggleMute() { muted = !muted; return muted; },
     disparo() { desbloquearAudio(); playMP3('disparo'); }, agua() { desbloquearAudio(); playMP3('agua'); },
     impacto() { desbloquearAudio(); playMP3('impacto'); }, hundido() { desbloquearAudio(); playMP3('hundido'); },
+    burro() { desbloquearAudio(); playMP3('burro'); },
     colocar() { init(); tono(880, 0.1, 'square', 0.2); tono(1320, 0.1, 'square', 0.15, 0.05); },
     rotar() { init(); tono(600, 0.06, 'triangle', 0.2); tono(800, 0.06, 'triangle', 0.2, 0.07); },
     error() { init(); tono(150, 0.2, 'sawtooth', 0.2); },
@@ -356,6 +439,9 @@ const Sonido = (() => {
   };
 })();
 
+// ============================================================
+// 🎮 CONFIGURACIÓN Y ESTADO
+// ============================================================
 const TAM = 10;
 const BARCOS = [4, 3, 3, 2, 2, 2, 1, 1, 1, 1];
 const TOTAL_CASILLAS_BARCO = BARCOS.reduce((a, b) => a + b, 0);
@@ -369,6 +455,14 @@ let disparosRecibidos = []; let disparosHechos = []; let esMiTurno = false; let 
 let barcosHundidosMios = 0; let barcosHundidosRival = 0; let barcosHundidosRivalSet = new Set(); let barcosHundidosMiosSet = new Set();
 let tiempoRestante = TIEMPO_TURNO; let intervaloTemporizador = null;
 
+// Estado de Sesión y Arsenal
+let victoriasSesion = 0;
+let municionBurro = 0;
+let armaActual = 'canon'; // 'canon' o 'burro'
+
+// ============================================================
+// UI Y UTILIDADES
+// ============================================================
 document.getElementById('btnMute').onclick = () => { const muted = Sonido.toggleMute(); document.getElementById('btnMute').textContent = muted ? '🔇' : '🔊'; };
 function actualizarMarcador() { try { const v = localStorage.getItem('victorias_' + miNombre) || 0; document.getElementById('contadorVictorias').textContent = v; } catch(e) {} }
 function registrarVictoria() { try { let v = parseInt(localStorage.getItem('victorias_' + miNombre) || '0'); v++; localStorage.setItem('victorias_' + miNombre, v); actualizarMarcador(); } catch(e) {} }
@@ -389,6 +483,77 @@ function actualizarDisplayTemporizador() {
   if (tiempoRestante <= 10) temporizador.classList.add('urgente'); else temporizador.classList.remove('urgente');
 }
 
+// ============================================================
+// 🎒 SISTEMA DE ARSENAL Y REVELACIÓN
+// ============================================================
+function renderArsenal() {
+  const panel = document.getElementById('panelArsenal');
+  const contenido = document.getElementById('contenidoArsenal');
+  document.getElementById('victoriasSesionDisplay').textContent = victoriasSesion;
+  
+  if (victoriasSesion === 0 && municionBurro === 0) {
+    panel.classList.remove('visible');
+    return;
+  }
+  
+  panel.classList.add('visible');
+  contenido.innerHTML = '';
+  
+  if (municionBurro > 0) {
+    contenido.innerHTML += `<div class="arma-item">🫏 Burro x${municionBurro}</div>`;
+  }
+  
+  // Caja misteriosa si aún no hemos desbloqueado todo (para el futuro)
+  // Por ahora, si ya tenemos el burro, no mostramos nada más, o podemos mostrar un texto
+  if (municionBurro === 0 && victoriasSesion > 0) {
+     contenido.innerHTML += `<div style="font-size:14px; opacity:0.7;">Arsenal completo por ahora</div>`;
+  }
+}
+
+function revelarNuevaArma() {
+  // Lógica de desbloqueo por sesión
+  if (victoriasSesion === 1 && municionBurro === 0) {
+    municionBurro = 1; // 1 uso por victoria
+    Sonido.victoria(); // Sonido de celebración
+    document.getElementById('modalRevelacion').classList.add('visible');
+  }
+  renderArsenal();
+  actualizarSelectorArmas();
+}
+
+document.getElementById('btnCerrarRevelacion').onclick = () => {
+  document.getElementById('modalRevelacion').classList.remove('visible');
+};
+
+function actualizarSelectorArmas() {
+  const selector = document.getElementById('selectorArmas');
+  const btnBurro = document.getElementById('btnArmaBurro');
+  
+  if (victoriasSesion > 0) {
+    selector.classList.add('visible');
+  } else {
+    selector.classList.remove('visible');
+  }
+  
+  btnBurro.textContent = `🫏 Burro (${municionBurro})`;
+  btnBurro.disabled = (municionBurro <= 0);
+  
+  if (armaActual === 'burro' && municionBurro <= 0) {
+    armaActual = 'canon';
+  }
+  
+  document.getElementById('btnArmaCanon').classList.toggle('activa', armaActual === 'canon');
+  btnBurro.classList.toggle('activa', armaActual === 'burro');
+}
+
+document.getElementById('btnArmaCanon').onclick = () => { armaActual = 'canon'; actualizarSelectorArmas(); actualizarVista(); };
+document.getElementById('btnArmaBurro').onclick = () => { 
+  if (municionBurro > 0) { armaActual = 'burro'; actualizarSelectorArmas(); actualizarVista(); } 
+};
+
+// ============================================================
+// FLUJO PRINCIPAL
+// ============================================================
 document.getElementById('btnContinuar').onclick = () => {
   Sonido.desbloquearAudio(); const nombre = document.getElementById('inputNombre').value.trim();
   if (!nombre) { Sonido.error(); alert('Pon un nombre, capitán'); return; }
@@ -423,7 +588,9 @@ function irAPantallaColocacion() {
   detenerTemporizador();
   tableroPropio = crearTableroVacio(); barcosColocados = []; barcoSeleccionado = 0; orientacion = 'H'; yoListo = false; rivalListo = false;
   barcosHundidosMios = 0; barcosHundidosRival = 0; barcosHundidosRivalSet = new Set(); barcosHundidosMiosSet = new Set();
+  armaActual = 'canon'; // Reset arma al empezar partida
   renderPanelBarcos(); renderTableroColocacion(); actualizarBotonListo(); actualizarBotonDeshacer();
+  renderArsenal();
 }
 
 function renderPanelBarcos() {
@@ -498,9 +665,6 @@ function colocarAleatorio() {
   document.getElementById('estadoColocacion').textContent = '🎲 Flota colocada al azar';
 }
 
-// ============================================================
-// ↩️ FUNCIÓN DE DESHACER
-// ============================================================
 function actualizarBotonDeshacer() {
   const btn = document.getElementById('btnDeshacer');
   btn.disabled = (barcosColocados.length === 0 || yoListo);
@@ -508,27 +672,15 @@ function actualizarBotonDeshacer() {
 
 function deshacerUltimoBarco() {
   if (barcosColocados.length === 0 || yoListo) return;
-  
   const ultimoBarco = barcosColocados.pop();
   const casillas = obtenerCasillas(ultimoBarco.f, ultimoBarco.c, ultimoBarco.tam, ultimoBarco.horizontal);
-  
-  // Limpiar casillas del tablero
   for (const [nf, nc] of casillas) tableroPropio[nf][nc] = 0;
-  
-  // Seleccionar ese barco de nuevo para recolocarlo
   barcoSeleccionado = ultimoBarco.indice;
-  
-  Sonido.deshacer();
-  document.getElementById('estadoColocacion').textContent = `↩️ Barco de ${ultimoBarco.tam} casillas retirado. Recolócalo.`;
-  
-  renderPanelBarcos();
-  renderTableroColocacion();
-  actualizarBotonListo();
-  actualizarBotonDeshacer();
+  Sonido.deshacer(); document.getElementById('estadoColocacion').textContent = `↩️ Barco de ${ultimoBarco.tam} casillas retirado. Recolócalo.`;
+  renderPanelBarcos(); renderTableroColocacion(); actualizarBotonListo(); actualizarBotonDeshacer();
 }
 
 document.getElementById('btnDeshacer').onclick = deshacerUltimoBarco;
-// ============================================================
 
 function actualizarBotonListo() {
   const todos = barcosColocados.length === BARCOS.length;
@@ -560,6 +712,7 @@ function iniciarPartida() {
   document.querySelectorAll('.nombreRival').forEach(e => e.textContent = rivalNombre); document.querySelectorAll('.nombreYo').forEach(e => e.textContent = miNombre);
   document.getElementById('pantallaColocacion').style.display = 'none'; document.getElementById('pantallaJuego').style.display = 'block';
   document.getElementById('panelHundidos').classList.add('visible'); actualizarPanelHundidos();
+  actualizarSelectorArmas();
   Sonido.inicio(); agregarMensajeChat('sistema', '🏁 ¡Comienza la batalla!'); agregarMensajeChat('sistema', esMiTurno ? '🎯 Atacas tú primero' : `⏳ Ataca ${rivalNombre} primero`);
   actualizarVista(); if (esMiTurno) iniciarTemporizador();
 }
@@ -579,7 +732,15 @@ function renderTablero(divId, tablero, esEnemigo) {
       } else {
         if (valor === 1) celda.classList.add('agua');
         if (valor === 2) { if (barcosHundidosMiosSet.has(`${f},${c}`)) celda.classList.add('hundido'); else celda.classList.add('tocado'); }
-        if (valor === 0 && esMiTurno && partidaIniciada) { celda.classList.add('disparar'); celda.onclick = () => disparar(f, c); }
+        if (valor === 0 && esMiTurno && partidaIniciada) { 
+          if (armaActual === 'burro') {
+            celda.classList.add('burro-target');
+            celda.onclick = () => lanzarAtaqueBurro(c); // Ataca a toda la columna
+          } else {
+            celda.classList.add('disparar');
+            celda.onclick = () => disparar(f, c);
+          }
+        }
       }
       div.appendChild(celda);
     }
@@ -592,8 +753,19 @@ function contarTocados(tablero) { let n = 0; for (let f = 0; f < TAM; f++) for (
 function comprobarVictoria() {
   const tocadosRival = contarTocados(disparosHechos); const tocadosMios = contarTocados(disparosRecibidos);
   document.getElementById('barcosRestantes').textContent = `Casillas tocadas → Tú: ${tocadosMios}/${TOTAL_CASILLAS_BARCO} | Rival: ${tocadosRival}/${TOTAL_CASILLAS_BARCO}`;
-  if (tocadosRival === TOTAL_CASILLAS_BARCO) { document.getElementById('log').textContent = `🏆 ¡${miNombre} ha ganado!`; document.getElementById('turnoInfo').textContent = '🏆 ¡VICTORIA!'; Sonido.victoria(); registrarVictoria(); agregarMensajeChat('sistema', `🏆 ¡${miNombre} ha ganado la partida!`); mostrarModalRevancha(true); detenerTemporizador(); partidaIniciada = false; return true; }
-  if (tocadosMios === TOTAL_CASILLAS_BARCO) { document.getElementById('log').textContent = `💀 ¡${rivalNombre} ha ganado!`; document.getElementById('turnoInfo').textContent = '💀 Derrota...'; Sonido.derrota(); agregarMensajeChat('sistema', `💀 ¡${rivalNombre} ha ganado la partida!`); mostrarModalRevancha(false); detenerTemporizador(); partidaIniciada = false; return true; }
+  if (tocadosRival === TOTAL_CASILLAS_BARCO) { 
+    document.getElementById('log').textContent = `🏆 ¡${miNombre} ha ganado!`; document.getElementById('turnoInfo').textContent = '🏆 ¡VICTORIA!'; 
+    Sonido.victoria(); registrarVictoria(); 
+    victoriasSesion++; // Progresión de sesión
+    revelarNuevaArma(); // Check si desbloquea algo
+    agregarMensajeChat('sistema', `🏆 ¡${miNombre} ha ganado la partida!`); 
+    mostrarModalRevancha(true); detenerTemporizador(); partidaIniciada = false; return true; 
+  }
+  if (tocadosMios === TOTAL_CASILLAS_BARCO) { 
+    document.getElementById('log').textContent = `💀 ¡${rivalNombre} ha ganado!`; document.getElementById('turnoInfo').textContent = '💀 Derrota...'; 
+    Sonido.derrota(); agregarMensajeChat('sistema', `💀 ¡${rivalNombre} ha ganado la partida!`); 
+    mostrarModalRevancha(false); detenerTemporizador(); partidaIniciada = false; return true; 
+  }
   return false;
 }
 
@@ -605,8 +777,85 @@ document.getElementById('btnModalPedirRevancha').onclick = () => { Sonido.revanc
 document.getElementById('btnModalAceptar').onclick = () => { Sonido.revancha(); conexion.send({ tipo: 'aceptar_revancha' }); document.getElementById('modalOverlay').classList.remove('visible'); reiniciarParaRevancha(); };
 document.getElementById('btnModalRechazar').onclick = () => { conexion.send({ tipo: 'rechazar_revancha' }); document.getElementById('modalOverlay').classList.remove('visible'); };
 
+// ============================================================
+// 🫏 LÓGICA DEL ATAQUE BURRO
+// ============================================================
+function lanzarAtaqueBurro(columna) {
+  if (!esMiTurno || !conexion || !partidaIniciada) return;
+  if (armaActual !== 'burro' || municionBurro <= 0) return;
+  
+  Sonido.burro();
+  conexion.send({ tipo: 'ataque_burro', columna: columna });
+  
+  // Animación local (tablero enemigo)
+  efectosEspeciales.push(new EfectoBurro(columna, false, () => {
+    // La lógica de impacto la maneja el defensor, el atacante solo ve la animación
+  }));
+  
+  municionBurro--;
+  armaActual = 'canon'; // Volver al cañón por defecto
+  actualizarSelectorArmas();
+  actualizarVista();
+  detenerTemporizador(); // El rival ahora tiene que procesar el ataque
+}
+
+function procesarDefensaBurro(columna) {
+  // Buscar si hay algún barco en esta columna
+  let barcoAfectado = null;
+  for (let f = 0; f < TAM; f++) {
+    if (tableroPropio[f][columna] === 1) {
+      barcoAfectado = buscarBarcoEn(f, columna, barcosColocados);
+      if (barcoAfectado) break;
+    }
+  }
+  
+  if (barcoAfectado && !barcosHundidosRivalSet.has(barcoAfectado.indice)) {
+    // ¡El burro ha aterrizado sobre un barco! Lo hunde entero.
+    barcosHundidosRivalSet.add(barcoAfectado.indice);
+    barcosHundidosRival++;
+    
+    // Marcar todas sus casillas como tocadas
+    const casillasBarco = obtenerCasillas(barcoAfectado.f, barcoAfectado.c, barcoAfectado.tam, barcoAfectado.horizontal);
+    for (const [nf, nc] of casillasBarco) {
+      disparosRecibidos[nf][nc] = 2;
+    }
+    
+    // Auto-relleno de agua
+    const casillasAdyacentes = obtenerCasillasAdyacentes(barcoAfectado);
+    casillasAdyacentes.forEach(([af, ac]) => { if (disparosRecibidos[af][ac] === 0) disparosRecibidos[af][ac] = 1; });
+    
+    Sonido.hundido();
+    const msg = `🫏 ¡${rivalNombre} ha lanzado un BURRO y ha HUNDIDO tu barco de ${barcoAfectado.tam} casillas!`;
+    agregarMensajeChat('hundido-msg', msg);
+    document.getElementById('log').textContent = msg;
+    
+    const pos = obtenerPosicionCelda('miTablero', barcoAfectado.f, barcoAfectado.c);
+    crearExplosion(pos.x, pos.y, 'hundido', 50);
+    
+    setTimeout(() => animarOndaExpansiva('miTablero', casillasAdyacentes), 100);
+    
+    // Avisar al rival para que actualice su panel de hundidos
+    conexion.send({ tipo: 'barco_hundido_burro', tam: barcoAfectado.tam, casillas: casillasBarco, adyacentes: casillasAdyacentes });
+  } else {
+    // El burro cayó en el agua
+    Sonido.agua();
+    document.getElementById('log').textContent = `🫏 ¡${rivalNombre} ha lanzado un BURRO pero cayó en el agua!`;
+    const pos = obtenerPosicionCelda('miTablero', 9, columna);
+    crearExplosion(pos.x, pos.y, 'agua', 20);
+    
+    conexion.send({ tipo: 'burro_fallado' });
+  }
+  
+  // Pasar turno
+  esMiTurno = true;
+  iniciarTemporizador();
+  actualizarVista();
+  comprobarVictoria();
+}
+
 function disparar(f, c) {
-  if (!esMiTurno || !conexion || !partidaIniciada) return; if (disparosHechos[f][c] !== 0) return;
+  if (!esMiTurno || !conexion || !partidaIniciada) return;
+  if (disparosHechos[f][c] !== 0) return;
   Sonido.disparo(); conexion.send({ tipo: 'disparo', f, c }); disparosHechos[f][c] = 1; esMiTurno = false; detenerTemporizador(); actualizarVista(); document.getElementById('log').textContent = 'Esperando respuesta...';
 }
 
@@ -621,6 +870,9 @@ function enviarChat() { const input = document.getElementById('inputChat'); cons
 document.getElementById('btnEnviarChat').onclick = enviarChat;
 document.getElementById('inputChat').addEventListener('keypress', e => { if (e.key === 'Enter') enviarChat(); });
 
+// ============================================================
+// MENSAJERÍA
+// ============================================================
 function manejarMensaje(data) {
   if (data.tipo === 'hola') { rivalNombre = data.nombre; Sonido.conexion(); agregarMensajeChat('sistema', `${rivalNombre} se ha unido a la partida`); }
   else if (data.tipo === 'listo') { rivalListo = true; Sonido.conexion(); agregarMensajeChat('sistema', `${rivalNombre} está listo`); if (!yoListo) document.getElementById('estadoColocacion').textContent = `⏳ ${rivalNombre} ya está listo. ¡Coloca tus barcos!`; comprobarAmbosListos(); }
@@ -655,6 +907,28 @@ function manejarMensaje(data) {
     if (data.adyacentes) { data.adyacentes.forEach(([af, ac]) => { if (disparosHechos[af][ac] === 0) disparosHechos[af][ac] = 1; }); setTimeout(() => animarOndaExpansiva('enemigoTablero', data.adyacentes), 100); }
     barcosHundidosMios++; Sonido.hundido(); const msg = `🎯 ¡Has HUNDIDO el barco enemigo de ${data.tam} casillas!`; agregarMensajeChat('hundido-msg', msg);
     const pos = obtenerPosicionCelda('enemigoTablero', data.casillas[0][0], data.casillas[0][1]); crearExplosion(pos.x, pos.y, 'hundido', 50);
+    actualizarVista();
+  }
+  // Mensajes del Burro
+  else if (data.tipo === 'ataque_burro') {
+    // Animación local (mi tablero)
+    efectosEspeciales.push(new EfectoBurro(data.columna, true, () => {
+      procesarDefensaBurro(data.columna);
+    }));
+  }
+  else if (data.tipo === 'barco_hundido_burro') {
+    data.casillas.forEach(([f, c]) => { barcosHundidosMiosSet.add(`${f},${c}`); });
+    if (data.adyacentes) { data.adyacentes.forEach(([af, ac]) => { if (disparosHechos[af][ac] === 0) disparosHechos[af][ac] = 1; }); }
+    barcosHundidosMios++;
+    const msg = `🫏 ¡Tu BURRO ha HUNDIDO el barco enemigo de ${data.tam} casillas!`;
+    agregarMensajeChat('hundido-msg', msg);
+    actualizarVista();
+  }
+  else if (data.tipo === 'burro_fallado') {
+    const msg = `🫏 Tu BURRO cayó en el agua. ¡Qué faena!`;
+    agregarMensajeChat('sistema', msg);
+    esMiTurno = true;
+    iniciarTemporizador();
     actualizarVista();
   }
   else if (data.tipo === 'tiempo_agotado') { agregarMensajeChat('sistema', `⏰ ¡${rivalNombre} se quedó sin tiempo!`); esMiTurno = true; iniciarTemporizador(); actualizarVista(); }

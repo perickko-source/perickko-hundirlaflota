@@ -177,7 +177,7 @@
 
   #zonaJuego { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-top: 20px; }
   #columnaTableros { display: flex; gap: 30px; flex-wrap: wrap; justify-content: center; }
-  .bloque-tablero { background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px; }
+  .bloque-tablero { background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px; position: relative; }
 
   #columnaChat {
     width: 280px; background: rgba(0,0,0,0.3); border-radius: 8px; padding: 10px;
@@ -199,6 +199,17 @@
 
   #log { font-size: 18px; min-height: 24px; color: #f1c40f; }
   #barcosRestantes { font-size: 14px; color: #bdc3c7; }
+
+  /* Canvas de partículas */
+  #canvasParticulas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 999;
+  }
 
   /* =========================================
      MODAL DE REVANCHA
@@ -246,7 +257,6 @@
   #btnModalAceptar { background: #27ae60; }
   #btnModalRechazar { background: #95a5a6; }
 
-  /* Texto nuevo para el ganador */
   #modalGanadorTexto {
     color: #2c3e50;
     font-size: 20px;
@@ -347,6 +357,9 @@
   <p id="barcosRestantes"></p>
 </div>
 
+<!-- Canvas para partículas -->
+<canvas id="canvasParticulas"></canvas>
+
 <!-- MODAL DE REVANCHA -->
 <div id="modalOverlay">
   <div id="modalCaja">
@@ -362,6 +375,110 @@
 </div>
 
 <script>
+// ============================================================
+// 🎆 SISTEMA DE PARTÍCULAS
+// ============================================================
+const canvas = document.getElementById('canvasParticulas');
+const ctx = canvas.getContext('2d');
+let particulas = [];
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+class Particula {
+  constructor(x, y, tipo) {
+    this.x = x;
+    this.y = y;
+    this.tipo = tipo;
+    
+    if (tipo === 'impacto') {
+      // Partículas rojas/naranjas para impacto
+      this.vx = (Math.random() - 0.5) * 8;
+      this.vy = (Math.random() - 0.5) * 8 - 2;
+      this.vida = 1;
+      this.decay = Math.random() * 0.02 + 0.02;
+      this.tamano = Math.random() * 4 + 2;
+      this.color = `hsl(${Math.random() * 30 + 10}, 100%, 50%)`;
+    } else if (tipo === 'hundido') {
+      // Partículas más grandes y dramáticas para hundido
+      this.vx = (Math.random() - 0.5) * 12;
+      this.vy = (Math.random() - 0.5) * 12 - 3;
+      this.vida = 1;
+      this.decay = Math.random() * 0.015 + 0.015;
+      this.tamano = Math.random() * 6 + 3;
+      this.color = `hsl(${Math.random() * 40 + 10}, 100%, ${Math.random() * 30 + 40}%)`;
+    } else if (tipo === 'agua') {
+      // Partículas azules para agua
+      this.vx = (Math.random() - 0.5) * 6;
+      this.vy = (Math.random() - 0.5) * 6 - 1;
+      this.vida = 1;
+      this.decay = Math.random() * 0.025 + 0.025;
+      this.tamano = Math.random() * 3 + 2;
+      this.color = `hsl(${Math.random() * 30 + 190}, 80%, 60%)`;
+    }
+    
+    this.gravedad = 0.15;
+  }
+  
+  actualizar() {
+    this.x += this.vx;
+    this.y += this.vy;
+    this.vy += this.gravedad;
+    this.vida -= this.decay;
+  }
+  
+  dibujar() {
+    ctx.save();
+    ctx.globalAlpha = this.vida;
+    ctx.fillStyle = this.color;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.tamano, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+function crearExplosion(x, y, tipo, cantidad = 30) {
+  for (let i = 0; i < cantidad; i++) {
+    particulas.push(new Particula(x, y, tipo));
+  }
+}
+
+function animarParticulas() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  
+  for (let i = particulas.length - 1; i >= 0; i--) {
+    const p = particulas[i];
+    p.actualizar();
+    p.dibujar();
+    
+    if (p.vida <= 0) {
+      particulas.splice(i, 1);
+    }
+  }
+  
+  requestAnimationFrame(animarParticulas);
+}
+
+animarParticulas();
+
+function obtenerPosicionCelda(divId, f, c) {
+  const div = document.getElementById(divId);
+  const rect = div.getBoundingClientRect();
+  const tamCelda = 32; // Tamaño base
+  const gap = 2;
+  const x = rect.left + c * (tamCelda + gap) + tamCelda / 2;
+  const y = rect.top + f * (tamCelda + gap) + tamCelda / 2;
+  return { x, y };
+}
+
+// ============================================================
+// 🎵 MÓDULO DE SONIDOS HÍBRIDO (MP3 + Sintetizador)
+// ============================================================
 const Sonido = (() => {
   let ctx = null;
   let muted = false;
@@ -751,7 +868,7 @@ function intentarColocar(f, c) {
     return;
   }
   const tam = BARCOS[idxBarco];
-  const horiz = orientacion = 'H';
+  const horiz = orientacion === 'H';
   if (!cabeBarco(f, c, tam, horiz)) {
     Sonido.error();
     document.getElementById('estadoColocacion').textContent = '❌ No cabe aquí o toca otro barco';
@@ -1120,6 +1237,10 @@ function manejarMensaje(data) {
           agregarMensajeChat('hundido-msg', msg);
           document.getElementById('log').textContent = msg;
           
+          // Partículas de hundido en mi tablero
+          const pos = obtenerPosicionCelda('miTablero', data.f, data.c);
+          crearExplosion(pos.x, pos.y, 'hundido', 50);
+          
           const casillasAdyacentes = obtenerCasillasAdyacentes(barco);
           casillasAdyacentes.forEach(([af, ac]) => {
             if (disparosRecibidos[af][ac] === 0) disparosRecibidos[af][ac] = 1;
@@ -1137,14 +1258,25 @@ function manejarMensaje(data) {
         } else {
           Sonido.impacto();
           document.getElementById('log').textContent = `💥 ¡${rivalNombre} te ha dado!`;
+          
+          // Partículas de impacto en mi tablero
+          const pos = obtenerPosicionCelda('miTablero', data.f, data.c);
+          crearExplosion(pos.x, pos.y, 'impacto', 20);
         }
       } else {
         Sonido.impacto();
         document.getElementById('log').textContent = `💥 ¡${rivalNombre} te ha dado!`;
+        
+        const pos = obtenerPosicionCelda('miTablero', data.f, data.c);
+        crearExplosion(pos.x, pos.y, 'impacto', 20);
       }
     } else {
       Sonido.agua();
       document.getElementById('log').textContent = `💦 ${rivalNombre} ha fallado`;
+      
+      // Partículas de agua en mi tablero
+      const pos = obtenerPosicionCelda('miTablero', data.f, data.c);
+      crearExplosion(pos.x, pos.y, 'agua', 15);
     }
     
     conexion.send({ tipo: 'resultado', f: data.f, c: data.c, tocado });
@@ -1165,10 +1297,18 @@ function manejarMensaje(data) {
       Sonido.impacto();
       document.getElementById('log').textContent = '🎯 ¡Impacto! Sigues tirando.';
       esMiTurno = true;
+      
+      // Partículas de impacto en tablero enemigo
+      const pos = obtenerPosicionCelda('enemigoTablero', data.f, data.c);
+      crearExplosion(pos.x, pos.y, 'impacto', 20);
     } else {
       Sonido.agua();
       document.getElementById('log').textContent = '💦 Has fallado. Turno del rival.';
       esMiTurno = false;
+      
+      // Partículas de agua en tablero enemigo
+      const pos = obtenerPosicionCelda('enemigoTablero', data.f, data.c);
+      crearExplosion(pos.x, pos.y, 'agua', 15);
     }
     
     actualizarVista();
@@ -1191,13 +1331,17 @@ function manejarMensaje(data) {
     Sonido.hundido();
     const msg = `🎯 ¡Has HUNDIDO el barco enemigo de ${data.tam} casillas!`;
     agregarMensajeChat('hundido-msg', msg);
+    
+    // Partículas de hundido en tablero enemigo
+    const pos = obtenerPosicionCelda('enemigoTablero', data.casillas[0][0], data.casillas[0][1]);
+    crearExplosion(pos.x, pos.y, 'hundido', 50);
+    
     actualizarVista();
   }
   else if (data.tipo === 'pedir_revancha') {
     Sonido.revancha();
     document.getElementById('modalPerdedor').style.display = 'none';
     document.getElementById('modalGanador').style.display = 'block';
-    // AQUÍ SE INYECTA EL NOMBRE DEL RIVAL
     document.getElementById('modalGanadorTexto').textContent = `${rivalNombre} pide revancha`;
     document.getElementById('modalOverlay').classList.add('visible');
   }

@@ -35,6 +35,10 @@
   button:hover:not(:disabled) { transform: scale(1.05); }
   button:disabled { background: #555; cursor: not-allowed; }
 
+  /* Botón Deshacer */
+  #btnDeshacer { background: #7f8c8d; }
+  #btnDeshacer:hover:not(:disabled) { background: #95a5a6; }
+
   #btnMute {
     position: fixed;
     top: 15px;
@@ -59,7 +63,6 @@
     display: none;
   }
 
-  /* Temporizador */
   #temporizador {
     position: fixed;
     top: 60px;
@@ -97,71 +100,26 @@
     font-size: 14px;
   }
   #panelHundidos.visible { display: block; }
-  .hundidos-row {
-    display: flex;
-    justify-content: space-around;
-    gap: 20px;
-    flex-wrap: wrap;
-  }
-  .hundidos-box {
-    flex: 1;
-    min-width: 200px;
-    padding: 8px;
-    border-radius: 6px;
-  }
+  .hundidos-row { display: flex; justify-content: space-around; gap: 20px; flex-wrap: wrap; }
+  .hundidos-box { flex: 1; min-width: 200px; padding: 8px; border-radius: 6px; }
   .hundidos-box.mios { background: rgba(44, 82, 130, 0.5); }
   .hundidos-box.rival-box { background: rgba(192, 57, 43, 0.3); }
   .hundidos-box h4 { margin: 0 0 6px 0; font-size: 13px; opacity: 0.9; }
   .hundidos-numero { font-size: 28px; font-weight: bold; color: #f1c40f; }
   .hundidos-total { font-size: 14px; opacity: 0.7; }
 
-  #pantallaSala {
-    max-width: 500px;
-    margin: 60px auto;
-    padding: 30px;
-    background: rgba(0,0,0,0.25);
-    border-radius: 12px;
-  }
+  #pantallaSala { max-width: 500px; margin: 60px auto; padding: 30px; background: rgba(0,0,0,0.25); border-radius: 12px; }
   #pantallaSala h1 { font-size: 32px; margin-bottom: 30px; }
   #btnCrear { font-size: 20px; padding: 16px 32px; width: 100%; margin: 10px 0; }
-  #zonaEnlace {
-    margin-top: 20px;
-    padding: 15px;
-    background: rgba(0,0,0,0.3);
-    border-radius: 8px;
-    display: none;
-  }
+  #zonaEnlace { margin-top: 20px; padding: 15px; background: rgba(0,0,0,0.3); border-radius: 8px; display: none; }
   #zonaEnlace.visible { display: block; }
-  #enlaceSala {
-    word-break: break-all;
-    color: #f1c40f;
-    font-size: 14px;
-    margin: 10px 0;
-    padding: 10px;
-    background: rgba(0,0,0,0.4);
-    border-radius: 6px;
-    user-select: all;
-  }
+  #enlaceSala { word-break: break-all; color: #f1c40f; font-size: 14px; margin: 10px 0; padding: 10px; background: rgba(0,0,0,0.4); border-radius: 6px; user-select: all; }
   #btnCopiar { background: #27ae60; font-size: 16px; }
   #btnCopiar.copiado { background: #2ecc71; }
   #estadoMenu { color: #bdc3c7; font-style: italic; margin-top: 10px; }
 
-  .tablero {
-    display: grid;
-    grid-template-columns: repeat(10, 32px);
-    gap: 2px;
-    margin: 10px auto;
-    width: fit-content;
-    position: relative;
-  }
-  .celda {
-    width: 32px; height: 32px;
-    background: #1e3a5f;
-    border: 1px solid #4a6fa5;
-    border-radius: 3px;
-    transition: background 0.2s;
-    position: relative;
-  }
+  .tablero { display: grid; grid-template-columns: repeat(10, 32px); gap: 2px; margin: 10px auto; width: fit-content; position: relative; }
+  .celda { width: 32px; height: 32px; background: #1e3a5f; border: 1px solid #4a6fa5; border-radius: 3px; transition: background 0.2s; position: relative; }
   .celda.barco { background: #7f8c8d; }
   .celda.barco-hundido { background: #5a3a3a; border-color: #c0392b; }
   .celda.preview { background: #f39c12; opacity: 0.7; }
@@ -171,32 +129,15 @@
   .celda.hundido { background: #7b241c; border-color: #f1c40f; }
   .celda.disparar:hover { background: #f39c12; cursor: crosshair; }
   
-  .celda.onda-expansiva {
-    animation: ondaExpansiva 0.8s ease-out;
-  }
+  .celda.onda-expansiva { animation: ondaExpansiva 0.8s ease-out; }
   @keyframes ondaExpansiva {
-    0% {
-      background: #f1c40f;
-      transform: scale(1.3);
-      box-shadow: 0 0 10px #f1c40f;
-    }
-    50% {
-      background: #3498db;
-      transform: scale(1.1);
-      box-shadow: 0 0 5px #3498db;
-    }
-    100% {
-      background: #3498db;
-      transform: scale(1);
-      box-shadow: none;
-    }
+    0% { background: #f1c40f; transform: scale(1.3); box-shadow: 0 0 10px #f1c40f; }
+    50% { background: #3498db; transform: scale(1.1); box-shadow: 0 0 5px #3498db; }
+    100% { background: #3498db; transform: scale(1); box-shadow: none; }
   }
 
   #panelBarcos { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 10px 0; max-width: 600px; margin-left: auto; margin-right: auto; }
-  .barco-item {
-    display: flex; gap: 2px; padding: 6px; background: #1e3a5f;
-    border: 2px solid transparent; border-radius: 6px; cursor: pointer;
-  }
+  .barco-item { display: flex; gap: 2px; padding: 6px; background: #1e3a5f; border: 2px solid transparent; border-radius: 6px; cursor: pointer; }
   .barco-item:hover:not(.colocado) { border-color: #f39c12; }
   .barco-item.seleccionado { border-color: #f1c40f; background: #2c5282; }
   .barco-item.colocado { opacity: 0.3; cursor: not-allowed; }
@@ -207,14 +148,8 @@
   #columnaTableros { display: flex; gap: 30px; flex-wrap: wrap; justify-content: center; }
   .bloque-tablero { background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px; position: relative; }
 
-  #columnaChat {
-    width: 280px; background: rgba(0,0,0,0.3); border-radius: 8px; padding: 10px;
-    display: flex; flex-direction: column; max-height: 700px;
-  }
-  #chatMensajes {
-    flex: 1; overflow-y: auto; background: #0a1929; border-radius: 6px;
-    padding: 8px; min-height: 300px; max-height: 500px; text-align: left;
-  }
+  #columnaChat { width: 280px; background: rgba(0,0,0,0.3); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; max-height: 700px; }
+  #chatMensajes { flex: 1; overflow-y: auto; background: #0a1929; border-radius: 6px; padding: 8px; min-height: 300px; max-height: 500px; text-align: left; }
   .mensaje { margin: 4px 0; padding: 6px 10px; border-radius: 6px; font-size: 14px; word-wrap: break-word; }
   .mensaje.yo { background: #2c5282; text-align: right; }
   .mensaje.rival { background: #4a5568; text-align: left; }
@@ -228,78 +163,20 @@
   #log { font-size: 18px; min-height: 24px; color: #f1c40f; }
   #barcosRestantes { font-size: 14px; color: #bdc3c7; }
 
-  #canvasParticulas {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    z-index: 999;
-  }
+  #canvasParticulas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; }
 
-  #modalOverlay {
-    position: fixed;
-    top: 0; left: 0; width: 100%; height: 100%;
-    background: rgba(255, 255, 255, 0.15);
-    backdrop-filter: blur(3px);
-    z-index: 1000;
-    display: none;
-    justify-content: center;
-    align-items: center;
-    opacity: 0;
-    transition: opacity 0.3s ease;
-  }
-  #modalOverlay.visible {
-    display: flex;
-    opacity: 1;
-  }
-  #modalCaja {
-    background: #ffffff;
-    padding: 30px 40px;
-    border-radius: 16px;
-    box-shadow: 0 15px 40px rgba(0,0,0,0.15);
-    transform: scale(0.8);
-    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    text-align: center;
-    min-width: 320px;
-  }
-  #modalOverlay.visible #modalCaja {
-    transform: scale(1);
-  }
-  #modalCaja button {
-    margin: 0 10px;
-    padding: 14px 28px;
-    font-size: 16px;
-    border-radius: 8px;
-  }
-  #btnModalPedirRevancha {
-    background: #e67e22;
-    font-size: 18px;
-    padding: 16px 32px;
-  }
+  #modalOverlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(3px); z-index: 1000; display: none; justify-content: center; align-items: center; opacity: 0; transition: opacity 0.3s ease; }
+  #modalOverlay.visible { display: flex; opacity: 1; }
+  #modalCaja { background: #ffffff; padding: 30px 40px; border-radius: 16px; box-shadow: 0 15px 40px rgba(0,0,0,0.15); transform: scale(0.8); transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); text-align: center; min-width: 320px; }
+  #modalOverlay.visible #modalCaja { transform: scale(1); }
+  #modalCaja button { margin: 0 10px; padding: 14px 28px; font-size: 16px; border-radius: 8px; }
+  #btnModalPedirRevancha { background: #e67e22; font-size: 18px; padding: 16px 32px; }
   #btnModalAceptar { background: #27ae60; }
   #btnModalRechazar { background: #95a5a6; }
+  #modalGanadorTexto { color: #2c3e50; font-size: 20px; font-weight: bold; margin: 0 0 20px 0; }
 
-  #modalGanadorTexto {
-    color: #2c3e50;
-    font-size: 20px;
-    font-weight: bold;
-    margin: 0 0 20px 0;
-  }
-
-  @media (max-width: 900px) {
-    .tablero { grid-template-columns: repeat(10, 26px); }
-    .celda { width: 26px; height: 26px; }
-    #columnaChat { width: 100%; max-width: 400px; }
-  }
-  @media (max-width: 500px) {
-    #modalCaja { 
-      padding: 20px; 
-      width: 90%;
-    }
-    #modalCaja button { margin: 5px 0; width: 100%; display: block; }
-  }
+  @media (max-width: 900px) { .tablero { grid-template-columns: repeat(10, 26px); } .celda { width: 26px; height: 26px; } #columnaChat { width: 100%; max-width: 400px; } }
+  @media (max-width: 500px) { #modalCaja { padding: 20px; width: 90%; } #modalCaja button { margin: 5px 0; width: 100%; display: block; } }
 </style>
 </head>
 <body>
@@ -334,6 +211,7 @@
   <div class="controles-colocacion">
     <button id="btnRotar">🔄 Rotar (Horizontal)</button>
     <button id="btnAleatorio">🎲 Aleatorio</button>
+    <button id="btnDeshacer" disabled>↩️ Deshacer último</button>
     <button id="btnListo" disabled>✅ Listo</button>
   </div>
   <div id="tableroColocacion" class="tablero"></div>
@@ -342,7 +220,6 @@
 
 <div id="pantallaJuego" style="display:none;">
   <h2 id="turnoInfo">Preparando...</h2>
-  
   <div id="panelHundidos">
     <div class="hundidos-row">
       <div class="hundidos-box rival-box">
@@ -357,7 +234,6 @@
       </div>
     </div>
   </div>
-
   <div id="zonaJuego">
     <div id="columnaTableros">
       <div class="bloque-tablero">
@@ -402,202 +278,80 @@ const canvas = document.getElementById('canvasParticulas');
 const ctx = canvas.getContext('2d');
 let particulas = [];
 
-function resizeCanvas() {
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
-}
+function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
 window.addEventListener('resize', resizeCanvas);
 resizeCanvas();
 
 class Particula {
   constructor(x, y, tipo) {
-    this.x = x;
-    this.y = y;
-    this.tipo = tipo;
-    
-    if (tipo === 'impacto') {
-      this.vx = (Math.random() - 0.5) * 8;
-      this.vy = (Math.random() - 0.5) * 8 - 2;
-      this.vida = 1;
-      this.decay = Math.random() * 0.02 + 0.02;
-      this.tamano = Math.random() * 4 + 2;
-      this.color = `hsl(${Math.random() * 30 + 10}, 100%, 50%)`;
-    } else if (tipo === 'hundido') {
-      this.vx = (Math.random() - 0.5) * 12;
-      this.vy = (Math.random() - 0.5) * 12 - 3;
-      this.vida = 1;
-      this.decay = Math.random() * 0.015 + 0.015;
-      this.tamano = Math.random() * 6 + 3;
-      this.color = `hsl(${Math.random() * 40 + 10}, 100%, ${Math.random() * 30 + 40}%)`;
-    } else if (tipo === 'agua') {
-      this.vx = (Math.random() - 0.5) * 6;
-      this.vy = (Math.random() - 0.5) * 6 - 1;
-      this.vida = 1;
-      this.decay = Math.random() * 0.025 + 0.025;
-      this.tamano = Math.random() * 3 + 2;
-      this.color = `hsl(${Math.random() * 30 + 190}, 80%, 60%)`;
-    }
-    
+    this.x = x; this.y = y; this.tipo = tipo;
+    if (tipo === 'impacto') { this.vx = (Math.random() - 0.5) * 8; this.vy = (Math.random() - 0.5) * 8 - 2; this.vida = 1; this.decay = Math.random() * 0.02 + 0.02; this.tamano = Math.random() * 4 + 2; this.color = `hsl(${Math.random() * 30 + 10}, 100%, 50%)`; } 
+    else if (tipo === 'hundido') { this.vx = (Math.random() - 0.5) * 12; this.vy = (Math.random() - 0.5) * 12 - 3; this.vida = 1; this.decay = Math.random() * 0.015 + 0.015; this.tamano = Math.random() * 6 + 3; this.color = `hsl(${Math.random() * 40 + 10}, 100%, ${Math.random() * 30 + 40}%)`; } 
+    else if (tipo === 'agua') { this.vx = (Math.random() - 0.5) * 6; this.vy = (Math.random() - 0.5) * 6 - 1; this.vida = 1; this.decay = Math.random() * 0.025 + 0.025; this.tamano = Math.random() * 3 + 2; this.color = `hsl(${Math.random() * 30 + 190}, 80%, 60%)`; }
     this.gravedad = 0.15;
   }
-  
-  actualizar() {
-    this.x += this.vx;
-    this.y += this.vy;
-    this.vy += this.gravedad;
-    this.vida -= this.decay;
-  }
-  
-  dibujar() {
-    ctx.save();
-    ctx.globalAlpha = this.vida;
-    ctx.fillStyle = this.color;
-    ctx.beginPath();
-    ctx.arc(this.x, this.y, this.tamano, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
+  actualizar() { this.x += this.vx; this.y += this.vy; this.vy += this.gravedad; this.vida -= this.decay; }
+  dibujar() { ctx.save(); ctx.globalAlpha = this.vida; ctx.fillStyle = this.color; ctx.beginPath(); ctx.arc(this.x, this.y, this.tamano, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
 }
 
-function crearExplosion(x, y, tipo, cantidad = 30) {
-  for (let i = 0; i < cantidad; i++) {
-    particulas.push(new Particula(x, y, tipo));
-  }
-}
-
+function crearExplosion(x, y, tipo, cantidad = 30) { for (let i = 0; i < cantidad; i++) particulas.push(new Particula(x, y, tipo)); }
 function animarParticulas() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  
-  for (let i = particulas.length - 1; i >= 0; i--) {
-    const p = particulas[i];
-    p.actualizar();
-    p.dibujar();
-    
-    if (p.vida <= 0) {
-      particulas.splice(i, 1);
-    }
-  }
-  
+  for (let i = particulas.length - 1; i >= 0; i--) { const p = particulas[i]; p.actualizar(); p.dibujar(); if (p.vida <= 0) particulas.splice(i, 1); }
   requestAnimationFrame(animarParticulas);
 }
-
 animarParticulas();
 
 function obtenerPosicionCelda(divId, f, c) {
   const div = document.getElementById(divId);
   const rect = div.getBoundingClientRect();
-  const tamCelda = 32;
-  const gap = 2;
+  const tamCelda = 32; const gap = 2;
   const x = rect.left + c * (tamCelda + gap) + tamCelda / 2;
   const y = rect.top + f * (tamCelda + gap) + tamCelda / 2;
   return { x, y };
 }
 
 const Sonido = (() => {
-  let ctx = null;
-  let muted = false;
-  let audioDesbloqueado = false;
-
-  const mp3 = {
-    agua: new Audio('agua.mp3'),
-    disparo: new Audio('disparo.mp3'),
-    hundido: new Audio('hundido.mp3'),
-    impacto: new Audio('impacto.mp3')
-  };
-
-  Object.values(mp3).forEach(a => {
-    a.preload = 'auto';
-    a.volume = 1.0;
-  });
-
+  let ctx = null; let muted = false; let audioDesbloqueado = false;
+  const mp3 = { agua: new Audio('agua.mp3'), disparo: new Audio('disparo.mp3'), hundido: new Audio('hundido.mp3'), impacto: new Audio('impacto.mp3') };
+  Object.values(mp3).forEach(a => { a.preload = 'auto'; a.volume = 1.0; });
   const mp3Disponibles = {};
   Object.entries(mp3).forEach(([nombre, audio]) => {
     mp3Disponibles[nombre] = true;
-    audio.addEventListener('error', () => {
-      console.warn(`⚠️ No se pudo cargar ${nombre}.mp3, usando sintetizador`);
-      mp3Disponibles[nombre] = false;
-    });
+    audio.addEventListener('error', () => { console.warn(`⚠️ No se pudo cargar ${nombre}.mp3`); mp3Disponibles[nombre] = false; });
   });
-
-  function init() {
-    if (!ctx) {
-      try { ctx = new (window.AudioContext || window.webkitAudioContext)(); }
-      catch(e) { console.warn('Audio no soportado'); }
-    }
-    if (ctx && ctx.state === 'suspended') ctx.resume();
-  }
-
-  function desbloquearAudio() {
-    if (!audioDesbloqueado) {
-      init();
-      Object.values(mp3).forEach(a => {
-        a.play().then(() => a.pause()).catch(() => {});
-      });
-      audioDesbloqueado = true;
-    }
-  }
-
+  function init() { if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {} } if (ctx && ctx.state === 'suspended') ctx.resume(); }
+  function desbloquearAudio() { if (!audioDesbloqueado) { init(); Object.values(mp3).forEach(a => { a.play().then(() => a.pause()).catch(() => {}); }); audioDesbloqueado = true; } }
   function tono(freq, duracion, tipo = 'sine', volumen = 0.3, delay = 0) {
-    if (muted || !ctx) return;
-    const t = ctx.currentTime + delay;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = tipo;
-    osc.frequency.setValueAtTime(freq, t);
-    gain.gain.setValueAtTime(0, t);
-    gain.gain.linearRampToValueAtTime(volumen, t + 0.01);
-    gain.gain.exponentialRampToValueAtTime(0.001, t + duracion);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(t);
-    osc.stop(t + duracion);
+    if (muted || !ctx) return; const t = ctx.currentTime + delay; const osc = ctx.createOscillator(); const gain = ctx.createGain();
+    osc.type = tipo; osc.frequency.setValueAtTime(freq, t); gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(volumen, t + 0.01); gain.gain.exponentialRampToValueAtTime(0.001, t + duracion);
+    osc.connect(gain); gain.connect(ctx.destination); osc.start(t); osc.stop(t + duracion);
   }
-
   function ruido(duracion, volumen = 0.2, delay = 0) {
-    if (muted || !ctx) return;
-    const t = ctx.currentTime + delay;
-    const bufferSize = ctx.sampleRate * duracion;
-    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-    const data = buffer.getChannelData(0);
+    if (muted || !ctx) return; const t = ctx.currentTime + delay; const bufferSize = ctx.sampleRate * duracion;
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate); const data = buffer.getChannelData(0);
     for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
-    const src = ctx.createBufferSource();
-    src.buffer = buffer;
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(volumen, t);
-    gain.gain.exponentialRampToValueAtTime(0.001, t + duracion);
-    src.connect(gain);
-    gain.connect(ctx.destination);
-    src.start(t);
+    const src = ctx.createBufferSource(); src.buffer = buffer; const gain = ctx.createGain();
+    gain.gain.setValueAtTime(volumen, t); gain.gain.exponentialRampToValueAtTime(0.001, t + duracion);
+    src.connect(gain); gain.connect(ctx.destination); src.start(t);
   }
-
-  function playMP3(nombre) {
-    if (muted) return;
-    if (!mp3Disponibles[nombre]) return;
-    const audio = mp3[nombre];
-    audio.currentTime = 0;
-    audio.play().catch(e => console.warn('Error reproduciendo MP3:', e));
-  }
-
+  function playMP3(nombre) { if (muted) return; if (!mp3Disponibles[nombre]) return; const audio = mp3[nombre]; audio.currentTime = 0; audio.play().catch(e => console.warn('Error MP3:', e)); }
   return {
-    init,
-    desbloquearAudio,
-    toggleMute() { muted = !muted; return muted; },
-
-    disparo() { desbloquearAudio(); playMP3('disparo'); },
-    agua()    { desbloquearAudio(); playMP3('agua'); },
-    impacto() { desbloquearAudio(); playMP3('impacto'); },
-    hundido() { desbloquearAudio(); playMP3('hundido'); },
-
+    init, desbloquearAudio, toggleMute() { muted = !muted; return muted; },
+    disparo() { desbloquearAudio(); playMP3('disparo'); }, agua() { desbloquearAudio(); playMP3('agua'); },
+    impacto() { desbloquearAudio(); playMP3('impacto'); }, hundido() { desbloquearAudio(); playMP3('hundido'); },
     colocar() { init(); tono(880, 0.1, 'square', 0.2); tono(1320, 0.1, 'square', 0.15, 0.05); },
-    rotar()   { init(); tono(600, 0.06, 'triangle', 0.2); tono(800, 0.06, 'triangle', 0.2, 0.07); },
-    error()   { init(); tono(150, 0.2, 'sawtooth', 0.2); },
-    victoria(){ init(); [523, 659, 784, 1047, 1319].forEach((n, i) => tono(n, 0.2, 'triangle', 0.25, i * 0.12)); },
+    rotar() { init(); tono(600, 0.06, 'triangle', 0.2); tono(800, 0.06, 'triangle', 0.2, 0.07); },
+    error() { init(); tono(150, 0.2, 'sawtooth', 0.2); },
+    deshacer() { init(); tono(500, 0.08, 'triangle', 0.2); tono(300, 0.12, 'triangle', 0.2, 0.08); },
+    victoria() { init(); [523, 659, 784, 1047, 1319].forEach((n, i) => tono(n, 0.2, 'triangle', 0.25, i * 0.12)); },
     derrota() { init(); [784, 659, 523, 392, 262].forEach((n, i) => tono(n, 0.3, 'sine', 0.25, i * 0.2)); },
-    chat()    { init(); tono(1200, 0.05, 'sine', 0.15); tono(1600, 0.05, 'sine', 0.12, 0.05); },
-    conexion(){ init(); tono(800, 0.1, 'sine', 0.2); tono(1200, 0.15, 'sine', 0.2, 0.1); },
-    inicio()  { init(); tono(523, 0.1, 'triangle', 0.2); tono(659, 0.1, 'triangle', 0.2, 0.1); tono(784, 0.2, 'triangle', 0.25, 0.2); },
+    chat() { init(); tono(1200, 0.05, 'sine', 0.15); tono(1600, 0.05, 'sine', 0.12, 0.05); },
+    conexion() { init(); tono(800, 0.1, 'sine', 0.2); tono(1200, 0.15, 'sine', 0.2, 0.1); },
+    inicio() { init(); tono(523, 0.1, 'triangle', 0.2); tono(659, 0.1, 'triangle', 0.2, 0.1); tono(784, 0.2, 'triangle', 0.25, 0.2); },
     copiado() { init(); tono(1000, 0.08, 'sine', 0.2); tono(1500, 0.1, 'sine', 0.2, 0.08); },
-    revancha(){ init(); tono(600, 0.1, 'triangle', 0.2); tono(800, 0.1, 'triangle', 0.2, 0.1); tono(1000, 0.15, 'triangle', 0.25, 0.2); },
+    revancha() { init(); tono(600, 0.1, 'triangle', 0.2); tono(800, 0.1, 'triangle', 0.2, 0.1); tono(1000, 0.15, 'triangle', 0.25, 0.2); },
     tiempoAgotado() { init(); tono(200, 0.3, 'sawtooth', 0.3); tono(150, 0.4, 'sawtooth', 0.3, 0.2); }
   };
 })();
@@ -608,834 +362,305 @@ const TOTAL_CASILLAS_BARCO = BARCOS.reduce((a, b) => a + b, 0);
 const TOTAL_BARCOS = BARCOS.length;
 const TIEMPO_TURNO = 45;
 
-let miNombre = '';
-let rivalNombre = '';
-let soyHost = false;
-let peer = null;
-let conexion = null;
+let miNombre = ''; let rivalNombre = ''; let soyHost = false; let peer = null; let conexion = null;
+let tableroPropio = []; let barcosColocados = []; let barcoSeleccionado = 0; let orientacion = 'H';
+let yoListo = false; let rivalListo = false;
+let disparosRecibidos = []; let disparosHechos = []; let esMiTurno = false; let partidaIniciada = false; let enlaceGenerado = '';
+let barcosHundidosMios = 0; let barcosHundidosRival = 0; let barcosHundidosRivalSet = new Set(); let barcosHundidosMiosSet = new Set();
+let tiempoRestante = TIEMPO_TURNO; let intervaloTemporizador = null;
 
-let tableroPropio = [];
-let barcosColocados = [];
-let barcoSeleccionado = 0;
-let orientacion = 'H';
-let yoListo = false;
-let rivalListo = false;
+document.getElementById('btnMute').onclick = () => { const muted = Sonido.toggleMute(); document.getElementById('btnMute').textContent = muted ? '🔇' : '🔊'; };
+function actualizarMarcador() { try { const v = localStorage.getItem('victorias_' + miNombre) || 0; document.getElementById('contadorVictorias').textContent = v; } catch(e) {} }
+function registrarVictoria() { try { let v = parseInt(localStorage.getItem('victorias_' + miNombre) || '0'); v++; localStorage.setItem('victorias_' + miNombre, v); actualizarMarcador(); } catch(e) {} }
+function actualizarPanelHundidos() { document.getElementById('hundidosMios').textContent = barcosHundidosMios; document.getElementById('hundidosRival').textContent = barcosHundidosRival; document.getElementById('totalBarcos').textContent = TOTAL_BARCOS; document.getElementById('totalBarcos2').textContent = TOTAL_BARCOS; }
 
-let disparosRecibidos = [];
-let disparosHechos = [];
-let esMiTurno = false;
-let partidaIniciada = false;
-let enlaceGenerado = '';
-
-let barcosHundidosMios = 0;
-let barcosHundidosRival = 0;
-let barcosHundidosRivalSet = new Set();
-let barcosHundidosMiosSet = new Set();
-
-// Temporizador
-let tiempoRestante = TIEMPO_TURNO;
-let intervaloTemporizador = null;
-
-document.getElementById('btnMute').onclick = () => {
-  const muted = Sonido.toggleMute();
-  document.getElementById('btnMute').textContent = muted ? '🔇' : '🔊';
-};
-
-function actualizarMarcador() {
-  try {
-    const v = localStorage.getItem('victorias_' + miNombre) || 0;
-    document.getElementById('contadorVictorias').textContent = v;
-  } catch(e) {}
-}
-
-function registrarVictoria() {
-  try {
-    let v = parseInt(localStorage.getItem('victorias_' + miNombre) || '0');
-    v++;
-    localStorage.setItem('victorias_' + miNombre, v);
-    actualizarMarcador();
-  } catch(e) {}
-}
-
-function actualizarPanelHundidos() {
-  document.getElementById('hundidosMios').textContent = barcosHundidosMios;
-  document.getElementById('hundidosRival').textContent = barcosHundidosRival;
-  document.getElementById('totalBarcos').textContent = TOTAL_BARCOS;
-  document.getElementById('totalBarcos2').textContent = TOTAL_BARCOS;
-}
-
-// ============================================================
-// ⏱️ TEMPORIZADOR
-// ============================================================
 function iniciarTemporizador() {
-  detenerTemporizador();
-  tiempoRestante = TIEMPO_TURNO;
-  actualizarDisplayTemporizador();
+  detenerTemporizador(); tiempoRestante = TIEMPO_TURNO; actualizarDisplayTemporizador();
   document.getElementById('temporizador').classList.add('visible');
-  
   intervaloTemporizador = setInterval(() => {
-    tiempoRestante--;
-    actualizarDisplayTemporizador();
-    
-    if (tiempoRestante <= 0) {
-      detenerTemporizador();
-      Sonido.tiempoAgotado();
-      agregarMensajeChat('sistema', `⏰ ¡Se acabó el tiempo de ${miNombre}!`);
-      conexion.send({ tipo: 'tiempo_agotado' });
-      esMiTurno = false;
-      actualizarVista();
-    }
+    tiempoRestante--; actualizarDisplayTemporizador();
+    if (tiempoRestante <= 0) { detenerTemporizador(); Sonido.tiempoAgotado(); agregarMensajeChat('sistema', `⏰ ¡Se acabó el tiempo de ${miNombre}!`); conexion.send({ tipo: 'tiempo_agotado' }); esMiTurno = false; actualizarVista(); }
   }, 1000);
 }
-
-function detenerTemporizador() {
-  if (intervaloTemporizador) {
-    clearInterval(intervaloTemporizador);
-    intervaloTemporizador = null;
-  }
-  document.getElementById('temporizador').classList.remove('visible');
-}
-
+function detenerTemporizador() { if (intervaloTemporizador) { clearInterval(intervaloTemporizador); intervaloTemporizador = null; } document.getElementById('temporizador').classList.remove('visible'); }
 function actualizarDisplayTemporizador() {
-  const display = document.getElementById('tiempoRestante');
-  const temporizador = document.getElementById('temporizador');
+  const display = document.getElementById('tiempoRestante'); const temporizador = document.getElementById('temporizador');
   display.textContent = tiempoRestante;
-  
-  if (tiempoRestante <= 10) {
-    temporizador.classList.add('urgente');
-  } else {
-    temporizador.classList.remove('urgente');
-  }
+  if (tiempoRestante <= 10) temporizador.classList.add('urgente'); else temporizador.classList.remove('urgente');
 }
 
 document.getElementById('btnContinuar').onclick = () => {
-  Sonido.desbloquearAudio();
-  const nombre = document.getElementById('inputNombre').value.trim();
+  Sonido.desbloquearAudio(); const nombre = document.getElementById('inputNombre').value.trim();
   if (!nombre) { Sonido.error(); alert('Pon un nombre, capitán'); return; }
-  miNombre = nombre;
-  document.getElementById('nombreJugador').textContent = miNombre;
-  document.getElementById('pantallaNombre').style.display = 'none';
-  document.getElementById('marcador').style.display = 'block';
-  actualizarMarcador();
-
-  const params = new URLSearchParams(location.search);
-  const salaId = params.get('sala');
-  if (salaId) {
-    document.getElementById('pantallaSala').style.display = 'none';
-    Sonido.conexion();
-    iniciarInvitado(salaId);
-  } else {
-    document.getElementById('pantallaSala').style.display = 'block';
-  }
+  miNombre = nombre; document.getElementById('nombreJugador').textContent = miNombre;
+  document.getElementById('pantallaNombre').style.display = 'none'; document.getElementById('marcador').style.display = 'block'; actualizarMarcador();
+  const params = new URLSearchParams(location.search); const salaId = params.get('sala');
+  if (salaId) { document.getElementById('pantallaSala').style.display = 'none'; Sonido.conexion(); iniciarInvitado(salaId); } else { document.getElementById('pantallaSala').style.display = 'block'; }
 };
-
 document.getElementById('btnCrear').onclick = iniciarHost;
-
 document.getElementById('btnCopiar').onclick = async () => {
-  try {
-    await navigator.clipboard.writeText(enlaceGenerado);
-    const btn = document.getElementById('btnCopiar');
-    btn.textContent = '✅ ¡Copiado!';
-    btn.classList.add('copiado');
-    Sonido.copiado();
-    setTimeout(() => {
-      btn.textContent = '📋 Copiar enlace';
-      btn.classList.remove('copiado');
-    }, 2000);
-  } catch(e) {
-    const ta = document.createElement('textarea');
-    ta.value = enlaceGenerado;
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand('copy');
-    document.body.removeChild(ta);
-    Sonido.copiado();
-    alert('Enlace copiado: ' + enlaceGenerado);
-  }
+  try { await navigator.clipboard.writeText(enlaceGenerado); const btn = document.getElementById('btnCopiar'); btn.textContent = '✅ ¡Copiado!'; btn.classList.add('copiado'); Sonido.copiado(); setTimeout(() => { btn.textContent = '📋 Copiar enlace'; btn.classList.remove('copiado'); }, 2000); } 
+  catch(e) { const ta = document.createElement('textarea'); ta.value = enlaceGenerado; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); Sonido.copiado(); }
 };
 
 function iniciarHost() {
-  Sonido.conexion();
-  document.getElementById('btnCrear').disabled = true;
-  document.getElementById('estadoMenu').textContent = 'Conectando...';
-  peer = new Peer();
-  peer.on('open', id => {
-    soyHost = true;
-    enlaceGenerado = location.origin + location.pathname + '?sala=' + id;
-    document.getElementById('enlaceSala').textContent = enlaceGenerado;
-    document.getElementById('zonaEnlace').classList.add('visible');
-    document.getElementById('estadoMenu').textContent = '⏳ Esperando rival... (comparte el enlace)';
-  });
-  peer.on('connection', c => {
-    conexion = c;
-    configurarConexion();
-  });
+  Sonido.conexion(); document.getElementById('btnCrear').disabled = true; document.getElementById('estadoMenu').textContent = 'Conectando...'; peer = new Peer();
+  peer.on('open', id => { soyHost = true; enlaceGenerado = location.origin + location.pathname + '?sala=' + id; document.getElementById('enlaceSala').textContent = enlaceGenerado; document.getElementById('zonaEnlace').classList.add('visible'); document.getElementById('estadoMenu').textContent = '⏳ Esperando rival... (comparte el enlace)'; });
+  peer.on('connection', c => { conexion = c; configurarConexion(); });
   peer.on('error', err => { Sonido.error(); alert('Error: ' + err.type); });
 }
-
-function iniciarInvitado(idSala) {
-  peer = new Peer();
-  peer.on('open', () => {
-    conexion = peer.connect(idSala);
-    configurarConexion();
-  });
-  peer.on('error', err => { Sonido.error(); alert('Error al conectar: ' + err.type); });
-}
-
+function iniciarInvitado(idSala) { peer = new Peer(); peer.on('open', () => { conexion = peer.connect(idSala); configurarConexion(); }); peer.on('error', err => { Sonido.error(); alert('Error al conectar: ' + err.type); }); }
 function configurarConexion() {
-  conexion.on('open', () => {
-    Sonido.conexion();
-    conexion.send({ tipo: 'hola', nombre: miNombre });
-    irAPantallaColocacion();
-  });
+  conexion.on('open', () => { Sonido.conexion(); conexion.send({ tipo: 'hola', nombre: miNombre }); irAPantallaColocacion(); });
   conexion.on('data', manejarMensaje);
-  conexion.on('close', () => {
-    if (partidaIniciada) {
-      Sonido.error();
-      agregarMensajeChat('sistema', '⚠️ El rival se ha desconectado');
-      partidaIniciada = false;
-      detenerTemporizador();
-    } else {
-      alert('⚠️ El host se ha desconectado antes de empezar');
-      location.reload();
-    }
-  });
+  conexion.on('close', () => { if (partidaIniciada) { Sonido.error(); agregarMensajeChat('sistema', '⚠️ El rival se ha desconectado'); partidaIniciada = false; detenerTemporizador(); } else { alert('⚠️ El host se ha desconectado antes de empezar'); location.reload(); } });
 }
 
 function irAPantallaColocacion() {
-  document.getElementById('pantallaSala').style.display = 'none';
-  document.getElementById('pantallaColocacion').style.display = 'block';
-  
-  document.getElementById('modalOverlay').classList.remove('visible');
-  document.getElementById('modalPerdedor').style.display = 'none';
-  document.getElementById('modalGanador').style.display = 'none';
-  document.getElementById('btnModalPedirRevancha').disabled = false;
-  document.getElementById('btnModalPedirRevancha').textContent = 'Pedir la revancha';
+  document.getElementById('pantallaSala').style.display = 'none'; document.getElementById('pantallaColocacion').style.display = 'block';
+  document.getElementById('modalOverlay').classList.remove('visible'); document.getElementById('modalPerdedor').style.display = 'none'; document.getElementById('modalGanador').style.display = 'none';
+  document.getElementById('btnModalPedirRevancha').disabled = false; document.getElementById('btnModalPedirRevancha').textContent = 'Pedir la revancha';
   detenerTemporizador();
-  
-  tableroPropio = crearTableroVacio();
-  barcosColocados = [];
-  barcoSeleccionado = 0;
-  orientacion = 'H';
-  yoListo = false;
-  rivalListo = false;
-  barcosHundidosMios = 0;
-  barcosHundidosRival = 0;
-  barcosHundidosRivalSet = new Set();
-  barcosHundidosMiosSet = new Set();
-  renderPanelBarcos();
-  renderTableroColocacion();
-  actualizarBotonListo();
+  tableroPropio = crearTableroVacio(); barcosColocados = []; barcoSeleccionado = 0; orientacion = 'H'; yoListo = false; rivalListo = false;
+  barcosHundidosMios = 0; barcosHundidosRival = 0; barcosHundidosRivalSet = new Set(); barcosHundidosMiosSet = new Set();
+  renderPanelBarcos(); renderTableroColocacion(); actualizarBotonListo(); actualizarBotonDeshacer();
 }
 
 function renderPanelBarcos() {
-  const panel = document.getElementById('panelBarcos');
-  panel.innerHTML = '';
+  const panel = document.getElementById('panelBarcos'); panel.innerHTML = '';
   BARCOS.forEach((tam, i) => {
-    const item = document.createElement('div');
-    item.className = 'barco-item';
+    const item = document.createElement('div'); item.className = 'barco-item';
     const yaColocado = barcosColocados.some(b => b.indice === i);
     if (yaColocado) item.classList.add('colocado');
     if (i === barcoSeleccionado && !yaColocado) item.classList.add('seleccionado');
-    for (let k = 0; k < tam; k++) {
-      const c = document.createElement('div');
-      c.className = 'barco-celda';
-      item.appendChild(c);
-    }
-    if (!yaColocado) {
-      item.onclick = () => {
-        barcoSeleccionado = i;
-        Sonido.rotar();
-        renderPanelBarcos();
-        document.getElementById('instruccionColocacion').textContent =
-          `Colocando barco de ${BARCOS[i]} casillas (${orientacion === 'H' ? 'horizontal' : 'vertical'})`;
-      };
-    }
+    for (let k = 0; k < tam; k++) { const c = document.createElement('div'); c.className = 'barco-celda'; item.appendChild(c); }
+    if (!yaColocado) { item.onclick = () => { barcoSeleccionado = i; Sonido.rotar(); renderPanelBarcos(); document.getElementById('instruccionColocacion').textContent = `Colocando barco de ${BARCOS[i]} casillas (${orientacion === 'H' ? 'horizontal' : 'vertical'})`; }; }
     panel.appendChild(item);
   });
 }
 
 function renderTableroColocacion() {
-  const div = document.getElementById('tableroColocacion');
-  div.innerHTML = '';
+  const div = document.getElementById('tableroColocacion'); div.innerHTML = '';
   for (let f = 0; f < TAM; f++) {
     for (let c = 0; c < TAM; c++) {
-      const celda = document.createElement('div');
-      celda.className = 'celda';
+      const celda = document.createElement('div'); celda.className = 'celda';
       if (tableroPropio[f][c] === 1) celda.classList.add('barco');
-      celda.onmouseover = () => mostrarPreview(f, c);
-      celda.onmouseout = () => limpiarPreview();
-      celda.onclick = () => intentarColocar(f, c);
+      celda.onmouseover = () => mostrarPreview(f, c); celda.onmouseout = () => limpiarPreview(); celda.onclick = () => intentarColocar(f, c);
       div.appendChild(celda);
     }
   }
 }
 
-function obtenerCasillas(f, c, tam, horiz) {
-  const casillas = [];
-  for (let i = 0; i < tam; i++) {
-    const nf = horiz ? f : f + i;
-    const nc = horiz ? c + i : c;
-    casillas.push([nf, nc]);
-  }
-  return casillas;
-}
+function obtenerCasillas(f, c, tam, horiz) { const casillas = []; for (let i = 0; i < tam; i++) { const nf = horiz ? f : f + i; const nc = horiz ? c + i : c; casillas.push([nf, nc]); } return casillas; }
 
 function cabeBarco(f, c, tam, horiz) {
   const casillas = obtenerCasillas(f, c, tam, horiz);
+  for (const [nf, nc] of casillas) { if (nf < 0 || nf >= TAM || nc < 0 || nc >= TAM) return false; if (tableroPropio[nf][nc] === 1) return false; }
   for (const [nf, nc] of casillas) {
-    if (nf < 0 || nf >= TAM || nc < 0 || nc >= TAM) return false;
-    if (tableroPropio[nf][nc] === 1) return false;
-  }
-  for (const [nf, nc] of casillas) {
-    for (let df = -1; df <= 1; df++) {
-      for (let dc = -1; dc <= 1; dc++) {
-        if (df === 0 && dc === 0) continue;
-        const af = nf + df;
-        const ac = nc + dc;
-        if (af >= 0 && af < TAM && ac >= 0 && ac < TAM) {
-          if (tableroPropio[af][ac] === 1) {
-            const esParteDelMismoBarco = casillas.some(([cf, cc]) => cf === af && cc === ac);
-            if (!esParteDelMismoBarco) return false;
-          }
-        }
-      }
-    }
+    for (let df = -1; df <= 1; df++) { for (let dc = -1; dc <= 1; dc++) {
+      if (df === 0 && dc === 0) continue; const af = nf + df; const ac = nc + dc;
+      if (af >= 0 && af < TAM && ac >= 0 && ac < TAM) { if (tableroPropio[af][ac] === 1) { const esParteDelMismoBarco = casillas.some(([cf, cc]) => cf === af && cc === ac); if (!esParteDelMismoBarco) return false; } }
+    }}
   }
   return true;
 }
 
 function mostrarPreview(f, c) {
   if (barcosColocados.some(b => b.indice === barcoSeleccionado)) return;
-  const tam = BARCOS[barcoSeleccionado];
-  const horiz = orientacion === 'H';
-  const valido = cabeBarco(f, c, tam, horiz);
-  const casillas = obtenerCasillas(f, c, tam, horiz);
-  const celdas = document.querySelectorAll('#tableroColocacion .celda');
-  casillas.forEach(([nf, nc]) => {
-    if (nf >= 0 && nf < TAM && nc >= 0 && nc < TAM) {
-      const idx = nf * TAM + nc;
-      celdas[idx].classList.add(valido ? 'preview' : 'invalid');
-    }
-  });
+  const tam = BARCOS[barcoSeleccionado]; const horiz = orientacion === 'H'; const valido = cabeBarco(f, c, tam, horiz);
+  const casillas = obtenerCasillas(f, c, tam, horiz); const celdas = document.querySelectorAll('#tableroColocacion .celda');
+  casillas.forEach(([nf, nc]) => { if (nf >= 0 && nf < TAM && nc >= 0 && nc < TAM) { const idx = nf * TAM + nc; celdas[idx].classList.add(valido ? 'preview' : 'invalid'); } });
 }
-
-function limpiarPreview() {
-  document.querySelectorAll('#tableroColocacion .celda').forEach(c => {
-    c.classList.remove('preview', 'invalid');
-  });
-}
+function limpiarPreview() { document.querySelectorAll('#tableroColocacion .celda').forEach(c => { c.classList.remove('preview', 'invalid'); }); }
 
 function intentarColocar(f, c) {
   const idxBarco = barcoSeleccionado;
-  if (barcosColocados.some(b => b.indice === idxBarco)) {
-    Sonido.error();
-    document.getElementById('estadoColocacion').textContent = '⚠️ Ese barco ya está colocado';
-    return;
-  }
-  const tam = BARCOS[idxBarco];
-  const horiz = orientacion === 'H';
-  if (!cabeBarco(f, c, tam, horiz)) {
-    Sonido.error();
-    document.getElementById('estadoColocacion').textContent = '❌ No cabe aquí o toca otro barco';
-    return;
-  }
+  if (barcosColocados.some(b => b.indice === idxBarco)) { Sonido.error(); document.getElementById('estadoColocacion').textContent = '⚠️ Ese barco ya está colocado'; return; }
+  const tam = BARCOS[idxBarco]; const horiz = orientacion === 'H';
+  if (!cabeBarco(f, c, tam, horiz)) { Sonido.error(); document.getElementById('estadoColocacion').textContent = '❌ No cabe aquí o toca otro barco'; return; }
   const casillas = obtenerCasillas(f, c, tam, horiz);
   for (const [nf, nc] of casillas) tableroPropio[nf][nc] = 1;
   barcosColocados.push({ indice: idxBarco, tam, horizontal: horiz, f, c });
-  Sonido.colocar();
-  document.getElementById('estadoColocacion').textContent = '✅ Barco colocado';
+  Sonido.colocar(); document.getElementById('estadoColocacion').textContent = '✅ Barco colocado';
   const siguiente = BARCOS.findIndex((_, i) => !barcosColocados.some(b => b.indice === i));
   if (siguiente !== -1) barcoSeleccionado = siguiente;
-  renderPanelBarcos();
-  renderTableroColocacion();
-  actualizarBotonListo();
+  renderPanelBarcos(); renderTableroColocacion(); actualizarBotonListo(); actualizarBotonDeshacer();
 }
 
 function colocarAleatorio() {
-  tableroPropio = crearTableroVacio();
-  barcosColocados = [];
+  tableroPropio = crearTableroVacio(); barcosColocados = [];
   BARCOS.forEach((tam, idx) => {
-    let colocado = false;
-    let intentos = 0;
-    while (!colocado && intentos < 1000) {
-      intentos++;
-      const horiz = Math.random() < 0.5;
-      const f = Math.floor(Math.random() * TAM);
-      const c = Math.floor(Math.random() * TAM);
-      if (cabeBarco(f, c, tam, horiz)) {
-        const casillas = obtenerCasillas(f, c, tam, horiz);
-        for (const [nf, nc] of casillas) tableroPropio[nf][nc] = 1;
-        barcosColocados.push({ indice: idx, tam, horizontal: horiz, f, c });
-        colocado = true;
-      }
-    }
+    let colocado = false; let intentos = 0;
+    while (!colocado && intentos < 1000) { intentos++; const horiz = Math.random() < 0.5; const f = Math.floor(Math.random() * TAM); const c = Math.floor(Math.random() * TAM);
+      if (cabeBarco(f, c, tam, horiz)) { const casillas = obtenerCasillas(f, c, tam, horiz); for (const [nf, nc] of casillas) tableroPropio[nf][nc] = 1; barcosColocados.push({ indice: idx, tam, horizontal: horiz, f, c }); colocado = true; } }
   });
-  Sonido.colocar();
+  Sonido.colocar(); renderPanelBarcos(); renderTableroColocacion(); actualizarBotonListo(); actualizarBotonDeshacer();
+  document.getElementById('estadoColocacion').textContent = '🎲 Flota colocada al azar';
+}
+
+// ============================================================
+// ↩️ FUNCIÓN DE DESHACER
+// ============================================================
+function actualizarBotonDeshacer() {
+  const btn = document.getElementById('btnDeshacer');
+  btn.disabled = (barcosColocados.length === 0 || yoListo);
+}
+
+function deshacerUltimoBarco() {
+  if (barcosColocados.length === 0 || yoListo) return;
+  
+  const ultimoBarco = barcosColocados.pop();
+  const casillas = obtenerCasillas(ultimoBarco.f, ultimoBarco.c, ultimoBarco.tam, ultimoBarco.horizontal);
+  
+  // Limpiar casillas del tablero
+  for (const [nf, nc] of casillas) tableroPropio[nf][nc] = 0;
+  
+  // Seleccionar ese barco de nuevo para recolocarlo
+  barcoSeleccionado = ultimoBarco.indice;
+  
+  Sonido.deshacer();
+  document.getElementById('estadoColocacion').textContent = `↩️ Barco de ${ultimoBarco.tam} casillas retirado. Recolócalo.`;
+  
   renderPanelBarcos();
   renderTableroColocacion();
   actualizarBotonListo();
-  document.getElementById('estadoColocacion').textContent = '🎲 Flota colocada al azar';
+  actualizarBotonDeshacer();
 }
+
+document.getElementById('btnDeshacer').onclick = deshacerUltimoBarco;
+// ============================================================
 
 function actualizarBotonListo() {
   const todos = barcosColocados.length === BARCOS.length;
   document.getElementById('btnListo').disabled = !todos || yoListo;
-  if (todos && !yoListo) {
-    document.getElementById('instruccionColocacion').textContent = '✅ Pulsa "Listo" cuando quieras';
-  }
+  if (todos && !yoListo) document.getElementById('instruccionColocacion').textContent = '✅ Pulsa "Listo" cuando quieras';
 }
 
-document.getElementById('btnRotar').onclick = () => {
-  orientacion = orientacion === 'H' ? 'V' : 'H';
-  Sonido.rotar();
-  document.getElementById('btnRotar').textContent =
-    `🔄 Rotar (${orientacion === 'H' ? 'Horizontal' : 'Vertical'})`;
-  document.getElementById('instruccionColocacion').textContent =
-    `Colocando barco de ${BARCOS[barcoSeleccionado]} casillas (${orientacion === 'H' ? 'horizontal' : 'vertical'})`;
-};
-
+document.getElementById('btnRotar').onclick = () => { orientacion = orientacion === 'H' ? 'V' : 'H'; Sonido.rotar(); document.getElementById('btnRotar').textContent = `🔄 Rotar (${orientacion === 'H' ? 'Horizontal' : 'Vertical'})`; document.getElementById('instruccionColocacion').textContent = `Colocando barco de ${BARCOS[barcoSeleccionado]} casillas (${orientacion === 'H' ? 'horizontal' : 'vertical'})`; };
 document.getElementById('btnAleatorio').onclick = colocarAleatorio;
+document.getElementById('btnListo').onclick = () => { if (barcosColocados.length !== BARCOS.length) return; yoListo = true; Sonido.conexion(); document.getElementById('btnListo').disabled = true; document.getElementById('btnDeshacer').disabled = true; document.getElementById('estadoColocacion').textContent = '⏳ Esperando al rival...'; conexion.send({ tipo: 'listo' }); comprobarAmbosListos(); };
+function comprobarAmbosListos() { if (yoListo && rivalListo) iniciarPartida(); }
 
-document.getElementById('btnListo').onclick = () => {
-  if (barcosColocados.length !== BARCOS.length) return;
-  yoListo = true;
-  Sonido.conexion();
-  document.getElementById('btnListo').disabled = true;
-  document.getElementById('estadoColocacion').textContent = '⏳ Esperando al rival...';
-  conexion.send({ tipo: 'listo' });
-  comprobarAmbosListos();
-};
-
-function comprobarAmbosListos() {
-  if (yoListo && rivalListo) iniciarPartida();
-}
-
-function buscarBarcoEn(f, c, listaBarcos) {
-  for (const barco of listaBarcos) {
-    const casillas = obtenerCasillas(barco.f, barco.c, barco.tam, barco.horizontal);
-    if (casillas.some(([nf, nc]) => nf === f && nc === c)) {
-      return barco;
-    }
-  }
-  return null;
-}
-
-function estaBarcoCompletamenteHundido(barco, tableroDisparos) {
-  const casillas = obtenerCasillas(barco.f, barco.c, barco.tam, barco.horizontal);
-  return casillas.every(([nf, nc]) => tableroDisparos[nf][nc] === 2);
-}
-
+function buscarBarcoEn(f, c, listaBarcos) { for (const barco of listaBarcos) { const casillas = obtenerCasillas(barco.f, barco.c, barco.tam, barco.horizontal); if (casillas.some(([nf, nc]) => nf === f && nc === c)) return barco; } return null; }
+function estaBarcoCompletamenteHundido(barco, tableroDisparos) { const casillas = obtenerCasillas(barco.f, barco.c, barco.tam, barco.horizontal); return casillas.every(([nf, nc]) => tableroDisparos[nf][nc] === 2); }
 function obtenerCasillasAdyacentes(barco) {
-  const casillasBarco = obtenerCasillas(barco.f, barco.c, barco.tam, barco.horizontal);
-  const adyacentes = new Set();
-  
-  for (const [nf, nc] of casillasBarco) {
-    for (let df = -1; df <= 1; df++) {
-      for (let dc = -1; dc <= 1; dc++) {
-        if (df === 0 && dc === 0) continue;
-        const af = nf + df;
-        const ac = nc + dc;
-        if (af >= 0 && af < TAM && ac >= 0 && ac < TAM) {
-          const esParteDelBarco = casillasBarco.some(([cf, cc]) => cf === af && cc === ac);
-          if (!esParteDelBarco) {
-            adyacentes.add(`${af},${ac}`);
-          }
-        }
-      }
-    }
-  }
-  
-  return Array.from(adyacentes).map(s => {
-    const [f, c] = s.split(',').map(Number);
-    return [f, c];
-  });
+  const casillasBarco = obtenerCasillas(barco.f, barco.c, barco.tam, barco.horizontal); const adyacentes = new Set();
+  for (const [nf, nc] of casillasBarco) { for (let df = -1; df <= 1; df++) { for (let dc = -1; dc <= 1; dc++) { if (df === 0 && dc === 0) continue; const af = nf + df; const ac = nc + dc; if (af >= 0 && af < TAM && ac >= 0 && ac < TAM) { const esParteDelBarco = casillasBarco.some(([cf, cc]) => cf === af && cc === ac); if (!esParteDelBarco) adyacentes.add(`${af},${ac}`); } } } }
+  return Array.from(adyacentes).map(s => { const [f, c] = s.split(',').map(Number); return [f, c]; });
 }
 
 function animarOndaExpansiva(divId, casillasAdyacentes) {
-  const div = document.getElementById(divId);
-  const celdas = div.querySelectorAll('.celda');
-  
-  casillasAdyacentes.forEach(([f, c], index) => {
-    const idx = f * TAM + c;
-    if (celdas[idx]) {
-      setTimeout(() => {
-        celdas[idx].classList.add('onda-expansiva');
-        setTimeout(() => {
-          celdas[idx].classList.remove('onda-expansiva');
-        }, 800);
-      }, index * 30);
-    }
-  });
+  const div = document.getElementById(divId); const celdas = div.querySelectorAll('.celda');
+  casillasAdyacentes.forEach(([f, c], index) => { const idx = f * TAM + c; if (celdas[idx]) { setTimeout(() => { celdas[idx].classList.add('onda-expansiva'); setTimeout(() => { celdas[idx].classList.remove('onda-expansiva'); }, 800); }, index * 30); } });
 }
 
 function iniciarPartida() {
-  disparosRecibidos = crearTableroVacio();
-  disparosHechos = crearTableroVacio();
-  esMiTurno = soyHost;
-  partidaIniciada = true;
-  barcosHundidosMios = 0;
-  barcosHundidosRival = 0;
-  barcosHundidosRivalSet = new Set();
-  barcosHundidosMiosSet = new Set();
-
-  document.querySelectorAll('.nombreRival').forEach(e => e.textContent = rivalNombre);
-  document.querySelectorAll('.nombreYo').forEach(e => e.textContent = miNombre);
-
-  document.getElementById('pantallaColocacion').style.display = 'none';
-  document.getElementById('pantallaJuego').style.display = 'block';
-  document.getElementById('panelHundidos').classList.add('visible');
-  actualizarPanelHundidos();
-
-  Sonido.inicio();
-  agregarMensajeChat('sistema', '🏁 ¡Comienza la batalla!');
-  agregarMensajeChat('sistema', esMiTurno ? '🎯 Atacas tú primero' : `⏳ Ataca ${rivalNombre} primero`);
-  actualizarVista();
-  
-  // Iniciar temporizador si es mi turno
-  if (esMiTurno) {
-    iniciarTemporizador();
-  }
+  disparosRecibidos = crearTableroVacio(); disparosHechos = crearTableroVacio(); esMiTurno = soyHost; partidaIniciada = true;
+  barcosHundidosMios = 0; barcosHundidosRival = 0; barcosHundidosRivalSet = new Set(); barcosHundidosMiosSet = new Set();
+  document.querySelectorAll('.nombreRival').forEach(e => e.textContent = rivalNombre); document.querySelectorAll('.nombreYo').forEach(e => e.textContent = miNombre);
+  document.getElementById('pantallaColocacion').style.display = 'none'; document.getElementById('pantallaJuego').style.display = 'block';
+  document.getElementById('panelHundidos').classList.add('visible'); actualizarPanelHundidos();
+  Sonido.inicio(); agregarMensajeChat('sistema', '🏁 ¡Comienza la batalla!'); agregarMensajeChat('sistema', esMiTurno ? '🎯 Atacas tú primero' : `⏳ Ataca ${rivalNombre} primero`);
+  actualizarVista(); if (esMiTurno) iniciarTemporizador();
 }
 
-function crearTableroVacio() {
-  return Array.from({length: TAM}, () => Array(TAM).fill(0));
-}
+function crearTableroVacio() { return Array.from({length: TAM}, () => Array(TAM).fill(0)); }
 
 function renderTablero(divId, tablero, esEnemigo) {
-  const div = document.getElementById(divId);
-  div.innerHTML = '';
+  const div = document.getElementById(divId); div.innerHTML = '';
   for (let f = 0; f < TAM; f++) {
     for (let c = 0; c < TAM; c++) {
-      const celda = document.createElement('div');
-      celda.className = 'celda';
-      const valor = tablero[f][c];
-
+      const celda = document.createElement('div'); celda.className = 'celda'; const valor = tablero[f][c];
       if (!esEnemigo) {
-        const barco = buscarBarcoEn(f, c, barcosColocados);
-        const estaHundido = barco && barcosHundidosRivalSet.has(barco.indice);
-        
-        if (valor === 1 && disparosRecibidos[f][c] === 0) {
-          celda.classList.add(estaHundido ? 'barco-hundido' : 'barco');
-        }
+        const barco = buscarBarcoEn(f, c, barcosColocados); const estaHundido = barco && barcosHundidosRivalSet.has(barco.indice);
+        if (valor === 1 && disparosRecibidos[f][c] === 0) celda.classList.add(estaHundido ? 'barco-hundido' : 'barco');
         if (disparosRecibidos[f][c] === 1) celda.classList.add('agua');
-        if (disparosRecibidos[f][c] === 2) {
-          celda.classList.add(estaHundido ? 'hundido' : 'tocado');
-        }
+        if (disparosRecibidos[f][c] === 2) celda.classList.add(estaHundido ? 'hundido' : 'tocado');
       } else {
         if (valor === 1) celda.classList.add('agua');
-        if (valor === 2) {
-          if (barcosHundidosMiosSet.has(`${f},${c}`)) {
-            celda.classList.add('hundido');
-          } else {
-            celda.classList.add('tocado');
-          }
-        }
-        if (valor === 0 && esMiTurno && partidaIniciada) {
-          celda.classList.add('disparar');
-          celda.onclick = () => disparar(f, c);
-        }
+        if (valor === 2) { if (barcosHundidosMiosSet.has(`${f},${c}`)) celda.classList.add('hundido'); else celda.classList.add('tocado'); }
+        if (valor === 0 && esMiTurno && partidaIniciada) { celda.classList.add('disparar'); celda.onclick = () => disparar(f, c); }
       }
       div.appendChild(celda);
     }
   }
 }
 
-function actualizarVista() {
-  renderTablero('miTablero', tableroPropio, false);
-  renderTablero('enemigoTablero', disparosHechos, true);
-  document.getElementById('turnoInfo').textContent =
-    esMiTurno ? `🎯 Turno de ${miNombre}` : `⏳ Turno de ${rivalNombre}`;
-  actualizarPanelHundidos();
-}
-
-function contarTocados(tablero) {
-  let n = 0;
-  for (let f = 0; f < TAM; f++)
-    for (let c = 0; c < TAM; c++)
-      if (tablero[f][c] === 2) n++;
-  return n;
-}
+function actualizarVista() { renderTablero('miTablero', tableroPropio, false); renderTablero('enemigoTablero', disparosHechos, true); document.getElementById('turnoInfo').textContent = esMiTurno ? `🎯 Turno de ${miNombre}` : `⏳ Turno de ${rivalNombre}`; actualizarPanelHundidos(); }
+function contarTocados(tablero) { let n = 0; for (let f = 0; f < TAM; f++) for (let c = 0; c < TAM; c++) if (tablero[f][c] === 2) n++; return n; }
 
 function comprobarVictoria() {
-  const tocadosRival = contarTocados(disparosHechos);
-  const tocadosMios = contarTocados(disparosRecibidos);
-  document.getElementById('barcosRestantes').textContent =
-    `Casillas tocadas → Tú: ${tocadosMios}/${TOTAL_CASILLAS_BARCO} | Rival: ${tocadosRival}/${TOTAL_CASILLAS_BARCO}`;
-
-  if (tocadosRival === TOTAL_CASILLAS_BARCO) {
-    document.getElementById('log').textContent = `🏆 ¡${miNombre} ha ganado!`;
-    document.getElementById('turnoInfo').textContent = '🏆 ¡VICTORIA!';
-    Sonido.victoria();
-    registrarVictoria();
-    agregarMensajeChat('sistema', `🏆 ¡${miNombre} ha ganado la partida!`);
-    mostrarModalRevancha(true);
-    detenerTemporizador();
-    partidaIniciada = false;
-    return true;
-  }
-  if (tocadosMios === TOTAL_CASILLAS_BARCO) {
-    document.getElementById('log').textContent = `💀 ¡${rivalNombre} ha ganado!`;
-    document.getElementById('turnoInfo').textContent = '💀 Derrota...';
-    Sonido.derrota();
-    agregarMensajeChat('sistema', `💀 ¡${rivalNombre} ha ganado la partida!`);
-    mostrarModalRevancha(false);
-    detenerTemporizador();
-    partidaIniciada = false;
-    return true;
-  }
+  const tocadosRival = contarTocados(disparosHechos); const tocadosMios = contarTocados(disparosRecibidos);
+  document.getElementById('barcosRestantes').textContent = `Casillas tocadas → Tú: ${tocadosMios}/${TOTAL_CASILLAS_BARCO} | Rival: ${tocadosRival}/${TOTAL_CASILLAS_BARCO}`;
+  if (tocadosRival === TOTAL_CASILLAS_BARCO) { document.getElementById('log').textContent = `🏆 ¡${miNombre} ha ganado!`; document.getElementById('turnoInfo').textContent = '🏆 ¡VICTORIA!'; Sonido.victoria(); registrarVictoria(); agregarMensajeChat('sistema', `🏆 ¡${miNombre} ha ganado la partida!`); mostrarModalRevancha(true); detenerTemporizador(); partidaIniciada = false; return true; }
+  if (tocadosMios === TOTAL_CASILLAS_BARCO) { document.getElementById('log').textContent = `💀 ¡${rivalNombre} ha ganado!`; document.getElementById('turnoInfo').textContent = '💀 Derrota...'; Sonido.derrota(); agregarMensajeChat('sistema', `💀 ¡${rivalNombre} ha ganado la partida!`); mostrarModalRevancha(false); detenerTemporizador(); partidaIniciada = false; return true; }
   return false;
 }
 
-function mostrarModalRevancha(heGanado) {
-  const overlay = document.getElementById('modalOverlay');
-  const perdedor = document.getElementById('modalPerdedor');
-  const ganador = document.getElementById('modalGanador');
-  
-  if (heGanado) {
-    return; 
-  } else {
-    perdedor.style.display = 'block';
-    ganador.style.display = 'none';
-    overlay.classList.add('visible');
-  }
-}
+function mostrarModalRevancha(heGanado) { const overlay = document.getElementById('modalOverlay'); const perdedor = document.getElementById('modalPerdedor'); const ganador = document.getElementById('modalGanador'); if (heGanado) return; else { perdedor.style.display = 'block'; ganador.style.display = 'none'; overlay.classList.add('visible'); } }
 
-function reiniciarParaRevancha() {
-  document.getElementById('modalOverlay').classList.remove('visible');
-  document.getElementById('modalPerdedor').style.display = 'none';
-  document.getElementById('modalGanador').style.display = 'none';
-  document.getElementById('btnModalPedirRevancha').disabled = false;
-  document.getElementById('btnModalPedirRevancha').textContent = 'Pedir la revancha';
-  detenerTemporizador();
-  irAPantallaColocacion();
-}
+function reiniciarParaRevancha() { document.getElementById('modalOverlay').classList.remove('visible'); document.getElementById('modalPerdedor').style.display = 'none'; document.getElementById('modalGanador').style.display = 'none'; document.getElementById('btnModalPedirRevancha').disabled = false; document.getElementById('btnModalPedirRevancha').textContent = 'Pedir la revancha'; detenerTemporizador(); irAPantallaColocacion(); }
 
-document.getElementById('btnModalPedirRevancha').onclick = () => {
-  Sonido.revancha();
-  conexion.send({ tipo: 'pedir_revancha' });
-  document.getElementById('btnModalPedirRevancha').disabled = true;
-  document.getElementById('btnModalPedirRevancha').textContent = '⏳ Solicitud enviada...';
-};
-
-document.getElementById('btnModalAceptar').onclick = () => {
-  Sonido.revancha();
-  conexion.send({ tipo: 'aceptar_revancha' });
-  document.getElementById('modalOverlay').classList.remove('visible');
-  reiniciarParaRevancha();
-};
-
-document.getElementById('btnModalRechazar').onclick = () => {
-  conexion.send({ tipo: 'rechazar_revancha' });
-  document.getElementById('modalOverlay').classList.remove('visible');
-};
+document.getElementById('btnModalPedirRevancha').onclick = () => { Sonido.revancha(); conexion.send({ tipo: 'pedir_revancha' }); document.getElementById('btnModalPedirRevancha').disabled = true; document.getElementById('btnModalPedirRevancha').textContent = '⏳ Solicitud enviada...'; };
+document.getElementById('btnModalAceptar').onclick = () => { Sonido.revancha(); conexion.send({ tipo: 'aceptar_revancha' }); document.getElementById('modalOverlay').classList.remove('visible'); reiniciarParaRevancha(); };
+document.getElementById('btnModalRechazar').onclick = () => { conexion.send({ tipo: 'rechazar_revancha' }); document.getElementById('modalOverlay').classList.remove('visible'); };
 
 function disparar(f, c) {
-  if (!esMiTurno || !conexion || !partidaIniciada) return;
-  if (disparosHechos[f][c] !== 0) return;
-  
-  Sonido.disparo();
-  conexion.send({ tipo: 'disparo', f, c });
-  disparosHechos[f][c] = 1;
-  esMiTurno = false;
-  detenerTemporizador();
-  actualizarVista();
-  document.getElementById('log').textContent = 'Esperando respuesta...';
+  if (!esMiTurno || !conexion || !partidaIniciada) return; if (disparosHechos[f][c] !== 0) return;
+  Sonido.disparo(); conexion.send({ tipo: 'disparo', f, c }); disparosHechos[f][c] = 1; esMiTurno = false; detenerTemporizador(); actualizarVista(); document.getElementById('log').textContent = 'Esperando respuesta...';
 }
 
 function agregarMensajeChat(tipo, texto, autor) {
-  const div = document.getElementById('chatMensajes');
-  const msg = document.createElement('div');
-  msg.className = 'mensaje ' + tipo;
-  if (tipo === 'sistema' || tipo === 'hundido-msg') {
-    msg.textContent = texto;
-  } else {
-    const a = document.createElement('span');
-    a.className = 'autor';
-    a.textContent = autor || (tipo === 'yo' ? miNombre : rivalNombre);
-    msg.appendChild(a);
-    const t = document.createElement('span');
-    t.textContent = texto;
-    msg.appendChild(t);
-  }
-  div.appendChild(msg);
-  div.scrollTop = div.scrollHeight;
-  if (tipo === 'rival') Sonido.chat();
+  const div = document.getElementById('chatMensajes'); const msg = document.createElement('div'); msg.className = 'mensaje ' + tipo;
+  if (tipo === 'sistema' || tipo === 'hundido-msg') msg.textContent = texto;
+  else { const a = document.createElement('span'); a.className = 'autor'; a.textContent = autor || (tipo === 'yo' ? miNombre : rivalNombre); msg.appendChild(a); const t = document.createElement('span'); t.textContent = texto; msg.appendChild(t); }
+  div.appendChild(msg); div.scrollTop = div.scrollHeight; if (tipo === 'rival') Sonido.chat();
 }
 
-function enviarChat() {
-  const input = document.getElementById('inputChat');
-  const texto = input.value.trim();
-  if (!texto || !conexion) return;
-  Sonido.chat();
-  conexion.send({ tipo: 'chat', texto, autor: miNombre });
-  agregarMensajeChat('yo', texto, miNombre);
-  input.value = '';
-}
-
+function enviarChat() { const input = document.getElementById('inputChat'); const texto = input.value.trim(); if (!texto || !conexion) return; Sonido.chat(); conexion.send({ tipo: 'chat', texto, autor: miNombre }); agregarMensajeChat('yo', texto, miNombre); input.value = ''; }
 document.getElementById('btnEnviarChat').onclick = enviarChat;
-document.getElementById('inputChat').addEventListener('keypress', e => {
-  if (e.key === 'Enter') enviarChat();
-});
+document.getElementById('inputChat').addEventListener('keypress', e => { if (e.key === 'Enter') enviarChat(); });
 
 function manejarMensaje(data) {
-  if (data.tipo === 'hola') {
-    rivalNombre = data.nombre;
-    Sonido.conexion();
-    agregarMensajeChat('sistema', `${rivalNombre} se ha unido a la partida`);
-  }
-  else if (data.tipo === 'listo') {
-    rivalListo = true;
-    Sonido.conexion();
-    agregarMensajeChat('sistema', `${rivalNombre} está listo`);
-    if (!yoListo) {
-      document.getElementById('estadoColocacion').textContent =
-        `⏳ ${rivalNombre} ya está listo. ¡Coloca tus barcos!`;
-    }
-    comprobarAmbosListos();
-  }
-  else if (data.tipo === 'chat') {
-    agregarMensajeChat('rival', data.texto, data.autor);
-  }
+  if (data.tipo === 'hola') { rivalNombre = data.nombre; Sonido.conexion(); agregarMensajeChat('sistema', `${rivalNombre} se ha unido a la partida`); }
+  else if (data.tipo === 'listo') { rivalListo = true; Sonido.conexion(); agregarMensajeChat('sistema', `${rivalNombre} está listo`); if (!yoListo) document.getElementById('estadoColocacion').textContent = `⏳ ${rivalNombre} ya está listo. ¡Coloca tus barcos!`; comprobarAmbosListos(); }
+  else if (data.tipo === 'chat') { agregarMensajeChat('rival', data.texto, data.autor); }
   else if (data.tipo === 'disparo') {
-    const tocado = tableroPropio[data.f][data.c] === 1;
-    disparosRecibidos[data.f][data.c] = tocado ? 2 : 1;
-    
+    const tocado = tableroPropio[data.f][data.c] === 1; disparosRecibidos[data.f][data.c] = tocado ? 2 : 1;
     if (tocado) {
       const barco = buscarBarcoEn(data.f, data.c, barcosColocados);
       if (barco && !barcosHundidosRivalSet.has(barco.indice)) {
         if (estaBarcoCompletamenteHundido(barco, disparosRecibidos)) {
-          barcosHundidosRivalSet.add(barco.indice);
-          barcosHundidosRival++;
-          Sonido.hundido();
-          const msg = `💥 ¡${rivalNombre} ha HUNDIDO tu barco de ${barco.tam} casillas!`;
-          agregarMensajeChat('hundido-msg', msg);
-          document.getElementById('log').textContent = msg;
-          
-          const pos = obtenerPosicionCelda('miTablero', data.f, data.c);
-          crearExplosion(pos.x, pos.y, 'hundido', 50);
-          
-          const casillasAdyacentes = obtenerCasillasAdyacentes(barco);
-          casillasAdyacentes.forEach(([af, ac]) => {
-            if (disparosRecibidos[af][ac] === 0) disparosRecibidos[af][ac] = 1;
-          });
-          
-          const casillasBarco = obtenerCasillas(barco.f, barco.c, barco.tam, barco.horizontal);
-          conexion.send({ 
-            tipo: 'barco_hundido', 
-            tam: barco.tam, 
-            casillas: casillasBarco,
-            adyacentes: casillasAdyacentes
-          });
-          
+          barcosHundidosRivalSet.add(barco.indice); barcosHundidosRival++; Sonido.hundido();
+          const msg = `💥 ¡${rivalNombre} ha HUNDIDO tu barco de ${barco.tam} casillas!`; agregarMensajeChat('hundido-msg', msg); document.getElementById('log').textContent = msg;
+          const pos = obtenerPosicionCelda('miTablero', data.f, data.c); crearExplosion(pos.x, pos.y, 'hundido', 50);
+          const casillasAdyacentes = obtenerCasillasAdyacentes(barco); casillasAdyacentes.forEach(([af, ac]) => { if (disparosRecibidos[af][ac] === 0) disparosRecibidos[af][ac] = 1; });
+          const casillasBarco = obtenerCasillas(barco.f, barco.c, barco.tam, barco.horizontal); conexion.send({ tipo: 'barco_hundido', tam: barco.tam, casillas: casillasBarco, adyacentes: casillasAdyacentes });
           setTimeout(() => animarOndaExpansiva('miTablero', casillasAdyacentes), 100);
-        } else {
-          Sonido.impacto();
-          document.getElementById('log').textContent = `💥 ¡${rivalNombre} te ha dado!`;
-          
-          const pos = obtenerPosicionCelda('miTablero', data.f, data.c);
-          crearExplosion(pos.x, pos.y, 'impacto', 20);
-        }
-      } else {
-        Sonido.impacto();
-        document.getElementById('log').textContent = `💥 ¡${rivalNombre} te ha dado!`;
-        
-        const pos = obtenerPosicionCelda('miTablero', data.f, data.c);
-        crearExplosion(pos.x, pos.y, 'impacto', 20);
-      }
-    } else {
-      Sonido.agua();
-      document.getElementById('log').textContent = `💦 ${rivalNombre} ha fallado`;
-      
-      const pos = obtenerPosicionCelda('miTablero', data.f, data.c);
-      crearExplosion(pos.x, pos.y, 'agua', 15);
-    }
-    
+        } else { Sonido.impacto(); document.getElementById('log').textContent = `💥 ¡${rivalNombre} te ha dado!`; const pos = obtenerPosicionCelda('miTablero', data.f, data.c); crearExplosion(pos.x, pos.y, 'impacto', 20); }
+      } else { Sonido.impacto(); document.getElementById('log').textContent = `💥 ¡${rivalNombre} te ha dado!`; const pos = obtenerPosicionCelda('miTablero', data.f, data.c); crearExplosion(pos.x, pos.y, 'impacto', 20); }
+    } else { Sonido.agua(); document.getElementById('log').textContent = `💦 ${rivalNombre} ha fallado`; const pos = obtenerPosicionCelda('miTablero', data.f, data.c); crearExplosion(pos.x, pos.y, 'agua', 15); }
     conexion.send({ tipo: 'resultado', f: data.f, c: data.c, tocado });
-    
-    if (tocado) {
-       esMiTurno = false;
-       detenerTemporizador();
-    } else {
-       esMiTurno = true;
-       iniciarTemporizador();
-    }
-    
-    actualizarVista();
-    comprobarVictoria();
+    if (tocado) { esMiTurno = false; detenerTemporizador(); } else { esMiTurno = true; iniciarTemporizador(); }
+    actualizarVista(); comprobarVictoria();
   }
   else if (data.tipo === 'resultado') {
     disparosHechos[data.f][data.c] = data.tocado ? 2 : 1;
-    
-    if (data.tocado) {
-      Sonido.impacto();
-      document.getElementById('log').textContent = '🎯 ¡Impacto! Sigues tirando.';
-      esMiTurno = true;
-      iniciarTemporizador();
-      
-      const pos = obtenerPosicionCelda('enemigoTablero', data.f, data.c);
-      crearExplosion(pos.x, pos.y, 'impacto', 20);
-    } else {
-      Sonido.agua();
-      document.getElementById('log').textContent = '💦 Has fallado. Turno del rival.';
-      esMiTurno = false;
-      detenerTemporizador();
-      
-      const pos = obtenerPosicionCelda('enemigoTablero', data.f, data.c);
-      crearExplosion(pos.x, pos.y, 'agua', 15);
-    }
-    
-    actualizarVista();
-    comprobarVictoria();
+    if (data.tocado) { Sonido.impacto(); document.getElementById('log').textContent = '🎯 ¡Impacto! Sigues tirando.'; esMiTurno = true; iniciarTemporizador(); const pos = obtenerPosicionCelda('enemigoTablero', data.f, data.c); crearExplosion(pos.x, pos.y, 'impacto', 20); } 
+    else { Sonido.agua(); document.getElementById('log').textContent = '💦 Has fallado. Turno del rival.'; esMiTurno = false; detenerTemporizador(); const pos = obtenerPosicionCelda('enemigoTablero', data.f, data.c); crearExplosion(pos.x, pos.y, 'agua', 15); }
+    actualizarVista(); comprobarVictoria();
   }
   else if (data.tipo === 'barco_hundido') {
-    data.casillas.forEach(([f, c]) => {
-      barcosHundidosMiosSet.add(`${f},${c}`);
-    });
-    
-    if (data.adyacentes) {
-      data.adyacentes.forEach(([af, ac]) => {
-        if (disparosHechos[af][ac] === 0) disparosHechos[af][ac] = 1;
-      });
-      
-      setTimeout(() => animarOndaExpansiva('enemigoTablero', data.adyacentes), 100);
-    }
-    
-    barcosHundidosMios++;
-    Sonido.hundido();
-    const msg = `🎯 ¡Has HUNDIDO el barco enemigo de ${data.tam} casillas!`;
-    agregarMensajeChat('hundido-msg', msg);
-    
-    const pos = obtenerPosicionCelda('enemigoTablero', data.casillas[0][0], data.casillas[0][1]);
-    crearExplosion(pos.x, pos.y, 'hundido', 50);
-    
+    data.casillas.forEach(([f, c]) => { barcosHundidosMiosSet.add(`${f},${c}`); });
+    if (data.adyacentes) { data.adyacentes.forEach(([af, ac]) => { if (disparosHechos[af][ac] === 0) disparosHechos[af][ac] = 1; }); setTimeout(() => animarOndaExpansiva('enemigoTablero', data.adyacentes), 100); }
+    barcosHundidosMios++; Sonido.hundido(); const msg = `🎯 ¡Has HUNDIDO el barco enemigo de ${data.tam} casillas!`; agregarMensajeChat('hundido-msg', msg);
+    const pos = obtenerPosicionCelda('enemigoTablero', data.casillas[0][0], data.casillas[0][1]); crearExplosion(pos.x, pos.y, 'hundido', 50);
     actualizarVista();
   }
-  else if (data.tipo === 'tiempo_agotado') {
-    agregarMensajeChat('sistema', `⏰ ¡${rivalNombre} se quedó sin tiempo!`);
-    esMiTurno = true;
-    iniciarTemporizador();
-    actualizarVista();
-  }
-  else if (data.tipo === 'pedir_revancha') {
-    Sonido.revancha();
-    document.getElementById('modalPerdedor').style.display = 'none';
-    document.getElementById('modalGanador').style.display = 'block';
-    document.getElementById('modalGanadorTexto').textContent = `${rivalNombre} pide revancha`;
-    document.getElementById('modalOverlay').classList.add('visible');
-    detenerTemporizador();
-  }
-  else if (data.tipo === 'aceptar_revancha') {
-    Sonido.inicio();
-    agregarMensajeChat('sistema', '🔄 ¡Revancha aceptada! Preparando nueva partida...');
-    document.getElementById('modalOverlay').classList.remove('visible');
-    reiniciarParaRevancha();
-  }
-  else if (data.tipo === 'rechazar_revancha') {
-    document.getElementById('btnModalPedirRevancha').textContent = '❌ Revancha rechazada';
-    document.getElementById('btnModalPedirRevancha').disabled = true;
-    agregarMensajeChat('sistema', '❌ El rival ha rechazado la revancha.');
-  }
+  else if (data.tipo === 'tiempo_agotado') { agregarMensajeChat('sistema', `⏰ ¡${rivalNombre} se quedó sin tiempo!`); esMiTurno = true; iniciarTemporizador(); actualizarVista(); }
+  else if (data.tipo === 'pedir_revancha') { Sonido.revancha(); document.getElementById('modalPerdedor').style.display = 'none'; document.getElementById('modalGanador').style.display = 'block'; document.getElementById('modalGanadorTexto').textContent = `${rivalNombre} pide revancha`; document.getElementById('modalOverlay').classList.add('visible'); detenerTemporizador(); }
+  else if (data.tipo === 'aceptar_revancha') { Sonido.inicio(); agregarMensajeChat('sistema', '🔄 ¡Revancha aceptada! Preparando nueva partida...'); document.getElementById('modalOverlay').classList.remove('visible'); reiniciarParaRevancha(); }
+  else if (data.tipo === 'rechazar_revancha') { document.getElementById('btnModalPedirRevancha').textContent = '❌ Revancha rechazada'; document.getElementById('btnModalPedirRevancha').disabled = true; agregarMensajeChat('sistema', '❌ El rival ha rechazado la revancha.'); }
 }
 </script>
 </body>

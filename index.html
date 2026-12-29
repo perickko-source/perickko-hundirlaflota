@@ -16,7 +16,7 @@
     padding: 20px;
     min-height: 100vh;
   }
-  h1, h2 { margin-top: 20px; }
+  h1 { margin-top: 20px; }
   input, button {
     margin: 8px;
     padding: 10px 16px;
@@ -38,23 +38,26 @@
   #btnMute { position: fixed; top: 15px; right: 15px; background: #2c5282; padding: 8px 12px; font-size: 20px; z-index: 100; }
   #marcador { position: fixed; top: 15px; left: 15px; background: rgba(0,0,0,0.4); padding: 8px 16px; border-radius: 20px; font-size: 16px; font-weight: bold; color: #f1c40f; z-index: 100; display: none; }
   
-  /* Título del turno con espacio reservado para el cronómetro a la IZQUIERDA */
+  /* Contenedor de turno con dos celdas de tamaño fijo */
   #turnoInfo {
-    position: relative;
-    padding-left: 130px;
-    padding-right: 0;
-    min-height: 50px;
     display: flex;
-    align-items: center;
     justify-content: center;
+    align-items: center;
+    gap: 20px;
+    margin: 20px auto;
+    min-height: 50px;
   }
-  
-  /* Cronómetro flotante a la izquierda (no afecta al layout) */
+  #celdaTurno {
+    min-width: 280px;
+    text-align: center;
+    font-size: 26px;
+    font-weight: bold;
+  }
+  #celdaCrono {
+    min-width: 120px;
+    text-align: center;
+  }
   #temporizador {
-    position: absolute;
-    left: -20px;
-    top: 50%;
-    transform: translateY(-50%);
     background: rgba(0,0,0,0.5);
     padding: 4px 14px;
     border-radius: 20px;
@@ -63,15 +66,6 @@
     color: #f1c40f;
     border: 2px solid #f1c40f;
     transition: all 0.3s ease;
-    vertical-align: middle;
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
-  #temporizador.visible {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
   }
   #temporizador.urgente {
     color: #e74c3c;
@@ -174,13 +168,16 @@
     .tablero { grid-template-columns: repeat(10, 26px); } 
     .celda { width: 26px; height: 26px; } 
     #columnaChat { width: 100%; max-width: 400px; } 
-    #turnoInfo { padding-left: 110px; padding-right: 0; }
+    #celdaTurno { min-width: 220px; font-size: 22px; }
+    #celdaCrono { min-width: 100px; }
+    #temporizador { font-size: 18px; }
   }
   @media (max-width: 500px) { 
     .modal-caja { padding: 20px; width: 90%; } 
     .modal-caja button { margin: 5px 0; width: 100%; display: block; } 
-    #temporizador { font-size: 16px; padding: 3px 10px; left: -10px; }
-    #turnoInfo { padding-left: 90px; padding-right: 0; min-height: 40px; }
+    #turnoInfo { flex-direction: column; gap: 10px; }
+    #celdaTurno { min-width: auto; font-size: 20px; }
+    #celdaCrono { min-width: auto; }
   }
 </style>
 </head>
@@ -223,10 +220,12 @@
 </div>
 
 <div id="pantallaJuego" style="display:none;">
-  <h2 id="turnoInfo">
-    <span id="temporizador">⏱️ <span id="tiempoRestante">45</span>s</span>
-    <span id="textoTurno">Preparando...</span>
-  </h2>
+  <div id="turnoInfo">
+    <div id="celdaTurno">Preparando...</div>
+    <div id="celdaCrono">
+      <span id="temporizador" style="display:none;">⏱️ <span id="tiempoRestante">45</span>s</span>
+    </div>
+  </div>
   <div id="panelHundidos">
     <div class="hundidos-row">
       <div class="hundidos-box rival-box">
@@ -392,13 +391,13 @@ function actualizarPanelHundidos() { document.getElementById('hundidosMios').tex
 
 function iniciarTemporizador() {
   detenerTemporizador(); tiempoRestante = TIEMPO_TURNO; actualizarDisplayTemporizador();
-  document.getElementById('temporizador').classList.add('visible');
+  document.getElementById('temporizador').style.display = 'inline-block';
   intervaloTemporizador = setInterval(() => {
     tiempoRestante--; actualizarDisplayTemporizador();
     if (tiempoRestante <= 0) { detenerTemporizador(); Sonido.tiempoAgotado(); agregarMensajeChat('sistema', `⏰ ¡Se acabó el tiempo de ${miNombre}!`); conexion.send({ tipo: 'tiempo_agotado' }); esMiTurno = false; actualizarVista(); }
   }, 1000);
 }
-function detenerTemporizador() { if (intervaloTemporizador) { clearInterval(intervaloTemporizador); intervaloTemporizador = null; } document.getElementById('temporizador').classList.remove('visible'); }
+function detenerTemporizador() { if (intervaloTemporizador) { clearInterval(intervaloTemporizador); intervaloTemporizador = null; } document.getElementById('temporizador').style.display = 'none'; }
 function actualizarDisplayTemporizador() {
   const display = document.getElementById('tiempoRestante'); const temporizador = document.getElementById('temporizador');
   display.textContent = tiempoRestante;
@@ -652,7 +651,7 @@ function renderTablero(divId, tablero, esEnemigo) {
 function actualizarVista() { 
   renderTablero('miTablero', tableroPropio, false); 
   renderTablero('enemigoTablero', disparosHechos, true); 
-  document.getElementById('textoTurno').textContent = esMiTurno ? `🎯 Turno de ${miNombre}` : `⏳ Turno de ${rivalNombre}`; 
+  document.getElementById('celdaTurno').textContent = esMiTurno ? `🎯 Turno de ${miNombre}` : `⏳ Turno de ${rivalNombre}`; 
   actualizarPanelHundidos(); 
 }
 function contarTocados(tablero) { let n = 0; for (let f = 0; f < TAM; f++) for (let c = 0; c < TAM; c++) if (tablero[f][c] === 2) n++; return n; }
@@ -661,14 +660,14 @@ function comprobarVictoria() {
   const tocadosRival = contarTocados(disparosHechos); const tocadosMios = contarTocados(disparosRecibidos);
   document.getElementById('barcosRestantes').textContent = `Casillas tocadas → Tú: ${tocadosMios}/${TOTAL_CASILLAS_BARCO} | Rival: ${tocadosRival}/${TOTAL_CASILLAS_BARCO}`;
   if (tocadosRival === TOTAL_CASILLAS_BARCO) { 
-    document.getElementById('log').textContent = `🏆 ¡${miNombre} ha ganado!`; document.getElementById('textoTurno').textContent = '🏆 ¡VICTORIA!'; 
+    document.getElementById('log').textContent = `🏆 ¡${miNombre} ha ganado!`; document.getElementById('celdaTurno').textContent = '🏆 ¡VICTORIA!'; 
     Sonido.victoria(); registrarVictoria(); 
     quienEmpiezaSiguiente = soyHost ? 'invitado' : 'host'; 
     agregarMensajeChat('sistema', `🏆 ¡${miNombre} ha ganado la partida!`); 
     mostrarModalRevancha(true); detenerTemporizador(); partidaIniciada = false; return true; 
   }
   if (tocadosMios === TOTAL_CASILLAS_BARCO) { 
-    document.getElementById('log').textContent = `💀 ¡${rivalNombre} ha ganado!`; document.getElementById('textoTurno').textContent = '💀 Derrota...'; 
+    document.getElementById('log').textContent = `💀 ¡${rivalNombre} ha ganado!`; document.getElementById('celdaTurno').textContent = '💀 Derrota...'; 
     Sonido.derrota(); 
     quienEmpiezaSiguiente = soyHost ? 'host' : 'invitado';
     agregarMensajeChat('sistema', `💀 ¡${rivalNombre} ha ganado la partida!`); 

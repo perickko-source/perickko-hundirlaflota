@@ -198,26 +198,69 @@
   #chatInput input { flex: 1; margin: 0; padding: 8px; }
   #chatInput button { margin: 0; padding: 8px 12px; }
 
-  #zonaRevancha {
-    display: none;
-    margin-top: 20px;
-    padding: 20px;
-    background: rgba(0,0,0,0.4);
-    border-radius: 12px;
-    max-width: 400px;
-    margin-left: auto;
-    margin-right: auto;
-  }
-  #zonaRevancha.visible { display: block; }
-  #btnPedirRevancha { background: #8e44ad; font-size: 18px; padding: 12px 24px; }
-
   #log { font-size: 18px; min-height: 24px; color: #f1c40f; }
   #barcosRestantes { font-size: 14px; color: #bdc3c7; }
+
+  /* =========================================
+     MODAL DE REVANCHA (Limpio y Centrado)
+     ========================================= */
+  #modalOverlay {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(255, 255, 255, 0.15); /* Velo casi transparente */
+    backdrop-filter: blur(3px); /* Desenfoque sutil del fondo */
+    z-index: 1000;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  #modalOverlay.visible {
+    display: flex;
+    opacity: 1;
+  }
+  #modalCaja {
+    background: #ffffff;
+    padding: 30px 40px;
+    border-radius: 16px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+    transform: scale(0.8);
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  #modalOverlay.visible #modalCaja {
+    transform: scale(1);
+  }
+  #modalCaja button {
+    margin: 0 10px;
+    padding: 14px 28px;
+    font-size: 16px;
+    border-radius: 8px;
+  }
+  #btnModalPedirRevancha {
+    background: #e67e22;
+    font-size: 18px;
+    padding: 16px 32px;
+  }
+  #btnModalAceptar { background: #27ae60; }
+  #btnModalRechazar { background: #95a5a6; }
 
   @media (max-width: 900px) {
     .tablero { grid-template-columns: repeat(10, 26px); }
     .celda { width: 26px; height: 26px; }
     #columnaChat { width: 100%; max-width: 400px; }
+  }
+  @media (max-width: 500px) {
+    #modalCaja { 
+      padding: 20px; 
+      flex-direction: column; 
+      gap: 10px; 
+      width: 90%;
+    }
+    #modalCaja button { margin: 5px 0; width: 100%; }
   }
 </style>
 </head>
@@ -298,18 +341,17 @@
   </div>
   <p id="log"></p>
   <p id="barcosRestantes"></p>
-  
-  <div id="zonaRevancha">
-    <div id="contenedorPerdedor" style="display:none;">
-      <p>💀 Has perdido la partida...</p>
-      <button id="btnPedirRevancha">🔄 Pedir revancha</button>
+</div>
+
+<!-- MODAL DE REVANCHA -->
+<div id="modalOverlay">
+  <div id="modalCaja">
+    <div id="modalPerdedor" style="display:none;">
+      <button id="btnModalPedirRevancha">Pedir la revancha</button>
     </div>
-    <div id="contenedorGanador" style="display:none;">
-      <p id="msgRevancha">⏳ Esperando a que el rival pida revancha...</p>
-      <div id="botonesRevanchaGanador" style="display:none;">
-        <button id="btnAceptarRevancha">✅ Aceptar revancha</button>
-        <button id="btnRechazarRevancha">❌ Rechazar</button>
-      </div>
+    <div id="modalGanador" style="display:none;">
+      <button id="btnModalAceptar">Aceptar</button>
+      <button id="btnModalRechazar">Rechazar</button>
     </div>
   </div>
 </div>
@@ -323,7 +365,6 @@ const Sonido = (() => {
   let muted = false;
   let audioDesbloqueado = false;
 
-  // ---- Precarga de MP3 ----
   const mp3 = {
     agua: new Audio('agua.mp3'),
     disparo: new Audio('disparo.mp3'),
@@ -409,13 +450,11 @@ const Sonido = (() => {
     desbloquearAudio,
     toggleMute() { muted = !muted; return muted; },
 
-    // SONIDOS EN MP3
     disparo() { desbloquearAudio(); playMP3('disparo'); },
     agua()    { desbloquearAudio(); playMP3('agua'); },
     impacto() { desbloquearAudio(); playMP3('impacto'); },
     hundido() { desbloquearAudio(); playMP3('hundido'); },
 
-    // SONIDOS SINTETIZADOS
     colocar() { init(); tono(880, 0.1, 'square', 0.2); tono(1320, 0.1, 'square', 0.15, 0.05); },
     rotar()   { init(); tono(600, 0.06, 'triangle', 0.2); tono(800, 0.06, 'triangle', 0.2, 0.07); },
     error()   { init(); tono(150, 0.2, 'sawtooth', 0.2); },
@@ -499,7 +538,7 @@ function actualizarPanelHundidos() {
 // PANTALLA 1: NOMBRE
 // ============================================================
 document.getElementById('btnContinuar').onclick = () => {
-  Sonido.desbloquearAudio(); // Desbloquea los MP3 al primer click
+  Sonido.desbloquearAudio();
   const nombre = document.getElementById('inputNombre').value.trim();
   if (!nombre) { Sonido.error(); alert('Pon un nombre, capitán'); return; }
   miNombre = nombre;
@@ -603,13 +642,13 @@ function configurarConexion() {
 function irAPantallaColocacion() {
   document.getElementById('pantallaSala').style.display = 'none';
   document.getElementById('pantallaColocacion').style.display = 'block';
-  document.getElementById('zonaRevancha').classList.remove('visible');
-  document.getElementById('contenedorPerdedor').style.display = 'none';
-  document.getElementById('contenedorGanador').style.display = 'none';
-  document.getElementById('btnPedirRevancha').disabled = false;
-  document.getElementById('btnPedirRevancha').textContent = '🔄 Pedir revancha';
-  document.getElementById('botonesRevanchaGanador').style.display = 'none';
-  document.getElementById('panelHundidos').classList.remove('visible');
+  
+  // Resetear modal
+  document.getElementById('modalOverlay').classList.remove('visible');
+  document.getElementById('modalPerdedor').style.display = 'none';
+  document.getElementById('modalGanador').style.display = 'none';
+  document.getElementById('btnModalPedirRevancha').disabled = false;
+  document.getElementById('btnModalPedirRevancha').textContent = 'Pedir la revancha';
   
   tableroPropio = crearTableroVacio();
   barcosColocados = [];
@@ -968,7 +1007,7 @@ function comprobarVictoria() {
     Sonido.victoria();
     registrarVictoria();
     agregarMensajeChat('sistema', `🏆 ¡${miNombre} ha ganado la partida!`);
-    mostrarZonaRevancha(true);
+    mostrarModalRevancha(true); // GANADOR: No muestra nada
     partidaIniciada = false;
     return true;
   }
@@ -977,26 +1016,60 @@ function comprobarVictoria() {
     document.getElementById('turnoInfo').textContent = '💀 Derrota...';
     Sonido.derrota();
     agregarMensajeChat('sistema', `💀 ¡${rivalNombre} ha ganado la partida!`);
-    mostrarZonaRevancha(false);
+    mostrarModalRevancha(false); // PERDEDOR: Muestra el modal
     partidaIniciada = false;
     return true;
   }
   return false;
 }
 
-function mostrarZonaRevancha(heGanado) {
-  const zona = document.getElementById('zonaRevancha');
-  zona.classList.add('visible');
+// ============================================================
+// 🔄 MODAL DE REVANCHA
+// ============================================================
+function mostrarModalRevancha(heGanado) {
+  const overlay = document.getElementById('modalOverlay');
+  const perdedor = document.getElementById('modalPerdedor');
+  const ganador = document.getElementById('modalGanador');
+  
   if (heGanado) {
-    document.getElementById('contenedorGanador').style.display = 'block';
-    document.getElementById('contenedorPerdedor').style.display = 'none';
-    document.getElementById('msgRevancha').textContent = '⏳ Esperando a que el rival pida revancha...';
-    document.getElementById('botonesRevanchaGanador').style.display = 'none';
+    // El ganador no ve nada hasta que el rival pida la revancha
+    return; 
   } else {
-    document.getElementById('contenedorPerdedor').style.display = 'block';
-    document.getElementById('contenedorGanador').style.display = 'none';
+    // El perdedor ve el botón inmediatamente
+    perdedor.style.display = 'block';
+    ganador.style.display = 'none';
+    overlay.classList.add('visible');
   }
 }
+
+function reiniciarParaRevancha() {
+  document.getElementById('modalOverlay').classList.remove('visible');
+  document.getElementById('modalPerdedor').style.display = 'none';
+  document.getElementById('modalGanador').style.display = 'none';
+  document.getElementById('btnModalPedirRevancha').disabled = false;
+  document.getElementById('btnModalPedirRevancha').textContent = 'Pedir la revancha';
+  irAPantallaColocacion();
+}
+
+// Eventos del Modal
+document.getElementById('btnModalPedirRevancha').onclick = () => {
+  Sonido.revancha();
+  conexion.send({ tipo: 'pedir_revancha' });
+  document.getElementById('btnModalPedirRevancha').disabled = true;
+  document.getElementById('btnModalPedirRevancha').textContent = '⏳ Solicitud enviada...';
+};
+
+document.getElementById('btnModalAceptar').onclick = () => {
+  Sonido.revancha();
+  conexion.send({ tipo: 'aceptar_revancha' });
+  document.getElementById('modalOverlay').classList.remove('visible');
+  reiniciarParaRevancha();
+};
+
+document.getElementById('btnModalRechazar').onclick = () => {
+  conexion.send({ tipo: 'rechazar_revancha' });
+  document.getElementById('modalOverlay').classList.remove('visible');
+};
 
 function disparar(f, c) {
   if (!esMiTurno || !conexion || !partidaIniciada) return;
@@ -1004,42 +1077,10 @@ function disparar(f, c) {
   
   Sonido.disparo();
   conexion.send({ tipo: 'disparo', f, c });
-  disparosHechos[f][c] = 1; // Marcado provisional
-  esMiTurno = false; // Bloqueamos hasta recibir respuesta
+  disparosHechos[f][c] = 1;
+  esMiTurno = false;
   actualizarVista();
   document.getElementById('log').textContent = 'Esperando respuesta...';
-}
-
-// ============================================================
-// 🔄 REVANCHA
-// ============================================================
-document.getElementById('btnPedirRevancha').onclick = () => {
-  Sonido.revancha();
-  conexion.send({ tipo: 'pedir_revancha' });
-  document.getElementById('btnPedirRevancha').disabled = true;
-  document.getElementById('btnPedirRevancha').textContent = '⏳ Solicitud enviada...';
-};
-
-document.getElementById('btnAceptarRevancha').onclick = () => {
-  Sonido.revancha();
-  conexion.send({ tipo: 'aceptar_revancha' });
-  reiniciarParaRevancha();
-};
-
-document.getElementById('btnRechazarRevancha').onclick = () => {
-  conexion.send({ tipo: 'rechazar_revancha' });
-  document.getElementById('msgRevancha').textContent = '❌ Has rechazado la revancha.';
-  document.getElementById('botonesRevanchaGanador').style.display = 'none';
-};
-
-function reiniciarParaRevancha() {
-  document.getElementById('zonaRevancha').classList.remove('visible');
-  document.getElementById('contenedorPerdedor').style.display = 'none';
-  document.getElementById('contenedorGanador').style.display = 'none';
-  document.getElementById('btnPedirRevancha').disabled = false;
-  document.getElementById('btnPedirRevancha').textContent = '🔄 Pedir revancha';
-  document.getElementById('botonesRevanchaGanador').style.display = 'none';
-  irAPantallaColocacion();
 }
 
 // ============================================================
@@ -1146,11 +1187,10 @@ function manejarMensaje(data) {
     
     conexion.send({ tipo: 'resultado', f: data.f, c: data.c, tocado });
     
-    // LÓGICA DE TURNOS CORREGIDA
     if (tocado) {
-       esMiTurno = false; // El rival acierta, sigue tirando él
+       esMiTurno = false;
     } else {
-       esMiTurno = true;  // El rival falla, me toca a mí
+       esMiTurno = true;
     }
     
     actualizarVista();
@@ -1162,11 +1202,11 @@ function manejarMensaje(data) {
     if (data.tocado) {
       Sonido.impacto();
       document.getElementById('log').textContent = '🎯 ¡Impacto! Sigues tirando.';
-      esMiTurno = true; // Acerté, vuelvo a tirar
+      esMiTurno = true;
     } else {
       Sonido.agua();
       document.getElementById('log').textContent = '💦 Has fallado. Turno del rival.';
-      esMiTurno = false; // Fallé, pasa el turno
+      esMiTurno = false;
     }
     
     actualizarVista();
@@ -1192,18 +1232,21 @@ function manejarMensaje(data) {
     actualizarVista();
   }
   else if (data.tipo === 'pedir_revancha') {
+    // Al ganador le aparece el modal SOLO cuando el rival lo pide
     Sonido.revancha();
-    document.getElementById('msgRevancha').textContent = `🔄 ¡${rivalNombre} pide revancha! ¿Aceptas?`;
-    document.getElementById('botonesRevanchaGanador').style.display = 'block';
+    document.getElementById('modalPerdedor').style.display = 'none';
+    document.getElementById('modalGanador').style.display = 'flex';
+    document.getElementById('modalOverlay').classList.add('visible');
   }
   else if (data.tipo === 'aceptar_revancha') {
     Sonido.inicio();
     agregarMensajeChat('sistema', '🔄 ¡Revancha aceptada! Preparando nueva partida...');
+    document.getElementById('modalOverlay').classList.remove('visible');
     reiniciarParaRevancha();
   }
   else if (data.tipo === 'rechazar_revancha') {
-    document.getElementById('btnPedirRevancha').textContent = '❌ Revancha rechazada';
-    document.getElementById('btnPedirRevancha').disabled = true;
+    document.getElementById('btnModalPedirRevancha').textContent = '❌ Revancha rechazada';
+    document.getElementById('btnModalPedirRevancha').disabled = true;
     agregarMensajeChat('sistema', '❌ El rival ha rechazado la revancha.');
   }
 }

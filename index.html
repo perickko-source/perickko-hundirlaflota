@@ -38,9 +38,22 @@
   #btnMute { position: fixed; top: 15px; right: 15px; background: #2c5282; padding: 8px 12px; font-size: 20px; z-index: 100; }
   #marcador { position: fixed; top: 15px; left: 15px; background: rgba(0,0,0,0.4); padding: 8px 16px; border-radius: 20px; font-size: 16px; font-weight: bold; color: #f1c40f; z-index: 100; display: none; }
   
-  /* Cronómetro integrado en el título */
+  /* Título del turno con espacio reservado para el cronómetro */
+  #turnoInfo {
+    position: relative;
+    padding-right: 130px;
+    min-height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  /* Cronómetro flotante (no afecta al layout) */
   #temporizador {
-    display: inline-block;
+    position: absolute;
+    right: -20px;
+    top: 50%;
+    transform: translateY(-50%);
     background: rgba(0,0,0,0.5);
     padding: 4px 14px;
     border-radius: 20px;
@@ -50,7 +63,14 @@
     border: 2px solid #f1c40f;
     transition: all 0.3s ease;
     vertical-align: middle;
-    margin-left: 15px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  #temporizador.visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
   }
   #temporizador.urgente {
     color: #e74c3c;
@@ -127,21 +147,39 @@
 
   #canvasParticulas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; }
 
-  #modalOverlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(3px); z-index: 1000; display: none; justify-content: center; align-items: center; opacity: 0; transition: opacity 0.3s ease; }
-  #modalOverlay.visible { display: flex; opacity: 1; }
-  #modalCaja { background: #ffffff; padding: 30px 40px; border-radius: 16px; box-shadow: 0 15px 40px rgba(0,0,0,0.15); transform: scale(0.8); transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); text-align: center; min-width: 320px; }
-  #modalOverlay.visible #modalCaja { transform: scale(1); }
-  #modalCaja button { margin: 0 10px; padding: 14px 28px; font-size: 16px; border-radius: 8px; }
+  /* Modales */
+  .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(3px); z-index: 1000; display: none; justify-content: center; align-items: center; opacity: 0; transition: opacity 0.3s ease; }
+  .modal-overlay.visible { display: flex; opacity: 1; }
+  .modal-caja { background: #ffffff; padding: 30px 40px; border-radius: 16px; box-shadow: 0 15px 40px rgba(0,0,0,0.15); transform: scale(0.8); transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); text-align: center; min-width: 320px; color: #2c3e50; }
+  .modal-overlay.visible .modal-caja { transform: scale(1); }
+  .modal-caja button { margin: 0 10px; padding: 14px 28px; font-size: 16px; border-radius: 8px; }
   #btnModalPedirRevancha { background: #e67e22; font-size: 18px; padding: 16px 32px; }
   #btnModalAceptar { background: #27ae60; }
   #btnModalRechazar { background: #95a5a6; }
   #modalGanadorTexto { color: #2c3e50; font-size: 20px; font-weight: bold; margin: 0 0 20px 0; }
+  
+  /* Modal Moneda */
+  #monedaVisual { font-size: 80px; margin: 20px 0; display: inline-block; }
+  .moneda-girando { animation: flipCoin 1.5s ease-out forwards; }
+  @keyframes flipCoin {
+    0% { transform: rotateY(0) scale(1); }
+    50% { transform: rotateY(900deg) scale(1.5); }
+    100% { transform: rotateY(1800deg) scale(1); }
+  }
+  #btnLanzarMoneda { background: #f1c40f; color: #000; font-size: 18px; padding: 12px 24px; }
+  #btnJugarMoneda { background: #27ae60; font-size: 18px; padding: 12px 24px; }
 
-  @media (max-width: 900px) { .tablero { grid-template-columns: repeat(10, 26px); } .celda { width: 26px; height: 26px; } #columnaChat { width: 100%; max-width: 400px; } }
+  @media (max-width: 900px) { 
+    .tablero { grid-template-columns: repeat(10, 26px); } 
+    .celda { width: 26px; height: 26px; } 
+    #columnaChat { width: 100%; max-width: 400px; } 
+    #turnoInfo { padding-right: 110px; }
+  }
   @media (max-width: 500px) { 
-    #modalCaja { padding: 20px; width: 90%; } 
-    #modalCaja button { margin: 5px 0; width: 100%; display: block; } 
-    #temporizador { font-size: 16px; padding: 3px 10px; margin-left: 8px; }
+    .modal-caja { padding: 20px; width: 90%; } 
+    .modal-caja button { margin: 5px 0; width: 100%; display: block; } 
+    #temporizador { font-size: 16px; padding: 3px 10px; right: -10px; }
+    #turnoInfo { padding-right: 90px; min-height: 40px; }
   }
 </style>
 </head>
@@ -186,7 +224,7 @@
 <div id="pantallaJuego" style="display:none;">
   <h2 id="turnoInfo">
     <span id="textoTurno">Preparando...</span>
-    <span id="temporizador" style="display:none;">⏱️ <span id="tiempoRestante">45</span>s</span>
+    <span id="temporizador">⏱️ <span id="tiempoRestante">45</span>s</span>
   </h2>
   <div id="panelHundidos">
     <div class="hundidos-row">
@@ -228,8 +266,9 @@
 
 <canvas id="canvasParticulas"></canvas>
 
-<div id="modalOverlay">
-  <div id="modalCaja">
+<!-- Modal Revancha -->
+<div id="modalOverlay" class="modal-overlay">
+  <div class="modal-caja">
     <div id="modalPerdedor" style="display:none;">
       <button id="btnModalPedirRevancha">Pedir la revancha</button>
     </div>
@@ -238,6 +277,17 @@
       <button id="btnModalAceptar">Aceptar</button>
       <button id="btnModalRechazar">Rechazar</button>
     </div>
+  </div>
+</div>
+
+<!-- Modal Moneda -->
+<div id="modalMoneda" class="modal-overlay">
+  <div class="modal-caja">
+    <h2 id="tituloMoneda">🪙 ¿Quién empieza?</h2>
+    <div id="monedaVisual">🪙</div>
+    <p id="textoResultadoMoneda" style="font-size: 20px; font-weight: bold; color: #e67e22; min-height: 30px;"></p>
+    <button id="btnLanzarMoneda">🎲 Lanzar moneda</button>
+    <button id="btnJugarMoneda" style="display:none;">⚓ ¡A jugar!</button>
   </div>
 </div>
 
@@ -305,6 +355,7 @@ const Sonido = (() => {
     rotar() { init(); tono(600, 0.06, 'triangle', 0.2); tono(800, 0.06, 'triangle', 0.2, 0.07); },
     error() { init(); tono(150, 0.2, 'sawtooth', 0.2); },
     deshacer() { init(); tono(500, 0.08, 'triangle', 0.2); tono(300, 0.12, 'triangle', 0.2, 0.08); },
+    moneda() { init(); tono(1200, 0.1, 'sine', 0.2); tono(1500, 0.1, 'sine', 0.2, 0.15); tono(1800, 0.2, 'sine', 0.25, 0.3); },
     victoria() { init(); [523, 659, 784, 1047, 1319].forEach((n, i) => tono(n, 0.2, 'triangle', 0.25, i * 0.12)); },
     derrota() { init(); [784, 659, 523, 392, 262].forEach((n, i) => tono(n, 0.3, 'sine', 0.25, i * 0.2)); },
     chat() { init(); tono(1200, 0.05, 'sine', 0.15); tono(1600, 0.05, 'sine', 0.12, 0.05); },
@@ -329,6 +380,10 @@ let disparosRecibidos = []; let disparosHechos = []; let esMiTurno = false; let 
 let barcosHundidosMios = 0; let barcosHundidosRival = 0; let barcosHundidosRivalSet = new Set(); let barcosHundidosMiosSet = new Set();
 let tiempoRestante = TIEMPO_TURNO; let intervaloTemporizador = null;
 
+let primeraPartidaDeSesion = true;
+let quienEmpiezaSiguiente = 'host';
+let monedaLanzada = false;
+
 document.getElementById('btnMute').onclick = () => { const muted = Sonido.toggleMute(); document.getElementById('btnMute').textContent = muted ? '🔇' : '🔊'; };
 function actualizarMarcador() { try { const v = localStorage.getItem('victorias_' + miNombre) || 0; document.getElementById('contadorVictorias').textContent = v; } catch(e) {} }
 function registrarVictoria() { try { let v = parseInt(localStorage.getItem('victorias_' + miNombre) || '0'); v++; localStorage.setItem('victorias_' + miNombre, v); actualizarMarcador(); } catch(e) {} }
@@ -336,18 +391,71 @@ function actualizarPanelHundidos() { document.getElementById('hundidosMios').tex
 
 function iniciarTemporizador() {
   detenerTemporizador(); tiempoRestante = TIEMPO_TURNO; actualizarDisplayTemporizador();
-  document.getElementById('temporizador').style.display = 'inline-block';
+  document.getElementById('temporizador').classList.add('visible');
   intervaloTemporizador = setInterval(() => {
     tiempoRestante--; actualizarDisplayTemporizador();
     if (tiempoRestante <= 0) { detenerTemporizador(); Sonido.tiempoAgotado(); agregarMensajeChat('sistema', `⏰ ¡Se acabó el tiempo de ${miNombre}!`); conexion.send({ tipo: 'tiempo_agotado' }); esMiTurno = false; actualizarVista(); }
   }, 1000);
 }
-function detenerTemporizador() { if (intervaloTemporizador) { clearInterval(intervaloTemporizador); intervaloTemporizador = null; } document.getElementById('temporizador').style.display = 'none'; }
+function detenerTemporizador() { if (intervaloTemporizador) { clearInterval(intervaloTemporizador); intervaloTemporizador = null; } document.getElementById('temporizador').classList.remove('visible'); }
 function actualizarDisplayTemporizador() {
   const display = document.getElementById('tiempoRestante'); const temporizador = document.getElementById('temporizador');
   display.textContent = tiempoRestante;
   if (tiempoRestante <= 10) temporizador.classList.add('urgente'); else temporizador.classList.remove('urgente');
 }
+
+function mostrarModalMoneda() {
+  monedaLanzada = false;
+  document.getElementById('modalMoneda').classList.add('visible');
+  document.getElementById('tituloMoneda').textContent = '🪙 ¿Quién empieza?';
+  document.getElementById('monedaVisual').className = '';
+  document.getElementById('monedaVisual').textContent = '🪙';
+  document.getElementById('textoResultadoMoneda').textContent = '';
+  document.getElementById('btnLanzarMoneda').style.display = 'inline-block';
+  document.getElementById('btnLanzarMoneda').disabled = false;
+  document.getElementById('btnLanzarMoneda').textContent = '🎲 Lanzar moneda';
+  document.getElementById('btnJugarMoneda').style.display = 'none';
+}
+
+document.getElementById('btnLanzarMoneda').onclick = () => {
+  if (monedaLanzada) return;
+  monedaLanzada = true;
+  Sonido.moneda();
+  
+  if (soyHost) {
+    const resultado = Math.random() < 0.5 ? 'cara' : 'cruz';
+    ejecutarAnimacionMoneda(resultado);
+    conexion.send({ tipo: 'lanzar_moneda', resultado: resultado });
+  } else {
+    document.getElementById('btnLanzarMoneda').disabled = true;
+    document.getElementById('btnLanzarMoneda').textContent = 'El capitán está lanzando...';
+  }
+};
+
+function ejecutarAnimacionMoneda(resultado) {
+  const moneda = document.getElementById('monedaVisual');
+  moneda.classList.add('moneda-girando');
+  document.getElementById('btnLanzarMoneda').disabled = true;
+  
+  setTimeout(() => {
+    moneda.classList.remove('moneda-girando');
+    const empiezaHost = (resultado === 'cara');
+    const nombreEmpieza = empiezaHost ? (soyHost ? miNombre : rivalNombre) : (soyHost ? rivalNombre : miNombre);
+    
+    document.getElementById('tituloMoneda').textContent = '¡Resultado!';
+    document.getElementById('textoResultadoMoneda').textContent = `¡Empieza ${nombreEmpieza}! (${resultado.toUpperCase()})`;
+    document.getElementById('btnLanzarMoneda').style.display = 'none';
+    document.getElementById('btnJugarMoneda').style.display = 'inline-block';
+    
+    quienEmpiezaSiguiente = empiezaHost ? 'host' : 'invitado';
+    primeraPartidaDeSesion = false;
+  }, 1500);
+}
+
+document.getElementById('btnJugarMoneda').onclick = () => {
+  document.getElementById('modalMoneda').classList.remove('visible');
+  iniciarPartida(quienEmpiezaSiguiente === 'host');
+};
 
 document.getElementById('btnContinuar').onclick = () => {
   Sonido.desbloquearAudio(); const nombre = document.getElementById('inputNombre').value.trim();
@@ -484,7 +592,16 @@ function actualizarBotonListo() {
 document.getElementById('btnRotar').onclick = () => { orientacion = orientacion === 'H' ? 'V' : 'H'; Sonido.rotar(); document.getElementById('btnRotar').textContent = `🔄 Rotar (${orientacion === 'H' ? 'Horizontal' : 'Vertical'})`; document.getElementById('instruccionColocacion').textContent = `Colocando barco de ${BARCOS[barcoSeleccionado]} casillas (${orientacion === 'H' ? 'horizontal' : 'vertical'})`; };
 document.getElementById('btnAleatorio').onclick = colocarAleatorio;
 document.getElementById('btnListo').onclick = () => { if (barcosColocados.length !== BARCOS.length) return; yoListo = true; Sonido.conexion(); document.getElementById('btnListo').disabled = true; document.getElementById('btnDeshacer').disabled = true; document.getElementById('estadoColocacion').textContent = '⏳ Esperando al rival...'; conexion.send({ tipo: 'listo' }); comprobarAmbosListos(); };
-function comprobarAmbosListos() { if (yoListo && rivalListo) iniciarPartida(); }
+
+function comprobarAmbosListos() { 
+  if (yoListo && rivalListo) {
+    if (primeraPartidaDeSesion) {
+      mostrarModalMoneda();
+    } else {
+      iniciarPartida(quienEmpiezaSiguiente === 'host');
+    }
+  } 
+}
 
 function buscarBarcoEn(f, c, listaBarcos) { for (const barco of listaBarcos) { const casillas = obtenerCasillas(barco.f, barco.c, barco.tam, barco.horizontal); if (casillas.some(([nf, nc]) => nf === f && nc === c)) return barco; } return null; }
 function estaBarcoCompletamenteHundido(barco, tableroDisparos) { const casillas = obtenerCasillas(barco.f, barco.c, barco.tam, barco.horizontal); return casillas.every(([nf, nc]) => tableroDisparos[nf][nc] === 2); }
@@ -499,8 +616,8 @@ function animarOndaExpansiva(divId, casillasAdyacentes) {
   casillasAdyacentes.forEach(([f, c], index) => { const idx = f * TAM + c; if (celdas[idx]) { setTimeout(() => { celdas[idx].classList.add('onda-expansiva'); setTimeout(() => { celdas[idx].classList.remove('onda-expansiva'); }, 800); }, index * 30); } });
 }
 
-function iniciarPartida() {
-  disparosRecibidos = crearTableroVacio(); disparosHechos = crearTableroVacio(); esMiTurno = soyHost; partidaIniciada = true;
+function iniciarPartida(empiezaHost) {
+  disparosRecibidos = crearTableroVacio(); disparosHechos = crearTableroVacio(); esMiTurno = empiezaHost; partidaIniciada = true;
   barcosHundidosMios = 0; barcosHundidosRival = 0; barcosHundidosRivalSet = new Set(); barcosHundidosMiosSet = new Set();
   document.querySelectorAll('.nombreRival').forEach(e => e.textContent = rivalNombre); document.querySelectorAll('.nombreYo').forEach(e => e.textContent = miNombre);
   document.getElementById('pantallaColocacion').style.display = 'none'; document.getElementById('pantallaJuego').style.display = 'block';
@@ -545,12 +662,15 @@ function comprobarVictoria() {
   if (tocadosRival === TOTAL_CASILLAS_BARCO) { 
     document.getElementById('log').textContent = `🏆 ¡${miNombre} ha ganado!`; document.getElementById('textoTurno').textContent = '🏆 ¡VICTORIA!'; 
     Sonido.victoria(); registrarVictoria(); 
+    quienEmpiezaSiguiente = soyHost ? 'invitado' : 'host'; 
     agregarMensajeChat('sistema', `🏆 ¡${miNombre} ha ganado la partida!`); 
     mostrarModalRevancha(true); detenerTemporizador(); partidaIniciada = false; return true; 
   }
   if (tocadosMios === TOTAL_CASILLAS_BARCO) { 
     document.getElementById('log').textContent = `💀 ¡${rivalNombre} ha ganado!`; document.getElementById('textoTurno').textContent = '💀 Derrota...'; 
-    Sonido.derrota(); agregarMensajeChat('sistema', `💀 ¡${rivalNombre} ha ganado la partida!`); 
+    Sonido.derrota(); 
+    quienEmpiezaSiguiente = soyHost ? 'host' : 'invitado';
+    agregarMensajeChat('sistema', `💀 ¡${rivalNombre} ha ganado la partida!`); 
     mostrarModalRevancha(false); detenerTemporizador(); partidaIniciada = false; return true; 
   }
   return false;
@@ -616,6 +736,9 @@ function manejarMensaje(data) {
     barcosHundidosMios++; Sonido.hundido(); const msg = `🎯 ¡Has HUNDIDO el barco enemigo de ${data.tam} casillas!`; agregarMensajeChat('hundido-msg', msg);
     const pos = obtenerPosicionCelda('enemigoTablero', data.casillas[0][0], data.casillas[0][1]); crearExplosion(pos.x, pos.y, 'hundido', 50);
     actualizarVista();
+  }
+  else if (data.tipo === 'lanzar_moneda') {
+    ejecutarAnimacionMoneda(data.resultado);
   }
   else if (data.tipo === 'tiempo_agotado') { agregarMensajeChat('sistema', `⏰ ¡${rivalNombre} se quedó sin tiempo!`); esMiTurno = true; iniciarTemporizador(); actualizarVista(); }
   else if (data.tipo === 'pedir_revancha') { Sonido.revancha(); document.getElementById('modalPerdedor').style.display = 'none'; document.getElementById('modalGanador').style.display = 'block'; document.getElementById('modalGanadorTexto').textContent = `${rivalNombre} pide revancha`; document.getElementById('modalOverlay').classList.add('visible'); detenerTemporizador(); }

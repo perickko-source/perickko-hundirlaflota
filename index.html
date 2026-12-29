@@ -37,9 +37,26 @@
 
   #btnMute { position: fixed; top: 15px; right: 15px; background: #2c5282; padding: 8px 12px; font-size: 20px; z-index: 100; }
   #marcador { position: fixed; top: 15px; left: 15px; background: rgba(0,0,0,0.4); padding: 8px 16px; border-radius: 20px; font-size: 16px; font-weight: bold; color: #f1c40f; z-index: 100; display: none; }
-  #temporizador { position: fixed; top: 60px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.6); padding: 10px 20px; border-radius: 25px; font-size: 24px; font-weight: bold; color: #f1c40f; z-index: 100; display: none; border: 2px solid #f1c40f; transition: all 0.3s ease; }
-  #temporizador.visible { display: block; }
-  #temporizador.urgente { color: #e74c3c; border-color: #e74c3c; animation: parpadeo 0.5s ease-in-out infinite; }
+  
+  /* Cronómetro integrado en el título */
+  #temporizador {
+    display: inline-block;
+    background: rgba(0,0,0,0.5);
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 22px;
+    font-weight: bold;
+    color: #f1c40f;
+    border: 2px solid #f1c40f;
+    transition: all 0.3s ease;
+    vertical-align: middle;
+    margin-left: 15px;
+  }
+  #temporizador.urgente {
+    color: #e74c3c;
+    border-color: #e74c3c;
+    animation: parpadeo 0.5s ease-in-out infinite;
+  }
   @keyframes parpadeo { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
 
   #panelHundidos { display: none; max-width: 500px; margin: 10px auto; padding: 10px; background: rgba(0,0,0,0.3); border-radius: 8px; font-size: 14px; }
@@ -121,14 +138,17 @@
   #modalGanadorTexto { color: #2c3e50; font-size: 20px; font-weight: bold; margin: 0 0 20px 0; }
 
   @media (max-width: 900px) { .tablero { grid-template-columns: repeat(10, 26px); } .celda { width: 26px; height: 26px; } #columnaChat { width: 100%; max-width: 400px; } }
-  @media (max-width: 500px) { #modalCaja { padding: 20px; width: 90%; } #modalCaja button { margin: 5px 0; width: 100%; display: block; } }
+  @media (max-width: 500px) { 
+    #modalCaja { padding: 20px; width: 90%; } 
+    #modalCaja button { margin: 5px 0; width: 100%; display: block; } 
+    #temporizador { font-size: 16px; padding: 3px 10px; margin-left: 8px; }
+  }
 </style>
 </head>
 <body>
 
 <button id="btnMute" title="Silenciar/Activar sonido">🔊</button>
 <div id="marcador">🏆 Victorias: <span id="contadorVictorias">0</span></div>
-<div id="temporizador">⏱️ <span id="tiempoRestante">45</span>s</div>
 
 <div id="pantallaNombre">
   <h1>⚓ Hundir la Flota Online</h1>
@@ -164,7 +184,10 @@
 </div>
 
 <div id="pantallaJuego" style="display:none;">
-  <h2 id="turnoInfo">Preparando...</h2>
+  <h2 id="turnoInfo">
+    <span id="textoTurno">Preparando...</span>
+    <span id="temporizador" style="display:none;">⏱️ <span id="tiempoRestante">45</span>s</span>
+  </h2>
   <div id="panelHundidos">
     <div class="hundidos-row">
       <div class="hundidos-box rival-box">
@@ -313,13 +336,13 @@ function actualizarPanelHundidos() { document.getElementById('hundidosMios').tex
 
 function iniciarTemporizador() {
   detenerTemporizador(); tiempoRestante = TIEMPO_TURNO; actualizarDisplayTemporizador();
-  document.getElementById('temporizador').classList.add('visible');
+  document.getElementById('temporizador').style.display = 'inline-block';
   intervaloTemporizador = setInterval(() => {
     tiempoRestante--; actualizarDisplayTemporizador();
     if (tiempoRestante <= 0) { detenerTemporizador(); Sonido.tiempoAgotado(); agregarMensajeChat('sistema', `⏰ ¡Se acabó el tiempo de ${miNombre}!`); conexion.send({ tipo: 'tiempo_agotado' }); esMiTurno = false; actualizarVista(); }
   }, 1000);
 }
-function detenerTemporizador() { if (intervaloTemporizador) { clearInterval(intervaloTemporizador); intervaloTemporizador = null; } document.getElementById('temporizador').classList.remove('visible'); }
+function detenerTemporizador() { if (intervaloTemporizador) { clearInterval(intervaloTemporizador); intervaloTemporizador = null; } document.getElementById('temporizador').style.display = 'none'; }
 function actualizarDisplayTemporizador() {
   const display = document.getElementById('tiempoRestante'); const temporizador = document.getElementById('temporizador');
   display.textContent = tiempoRestante;
@@ -508,20 +531,25 @@ function renderTablero(divId, tablero, esEnemigo) {
   }
 }
 
-function actualizarVista() { renderTablero('miTablero', tableroPropio, false); renderTablero('enemigoTablero', disparosHechos, true); document.getElementById('turnoInfo').textContent = esMiTurno ? `🎯 Turno de ${miNombre}` : `⏳ Turno de ${rivalNombre}`; actualizarPanelHundidos(); }
+function actualizarVista() { 
+  renderTablero('miTablero', tableroPropio, false); 
+  renderTablero('enemigoTablero', disparosHechos, true); 
+  document.getElementById('textoTurno').textContent = esMiTurno ? `🎯 Turno de ${miNombre}` : `⏳ Turno de ${rivalNombre}`; 
+  actualizarPanelHundidos(); 
+}
 function contarTocados(tablero) { let n = 0; for (let f = 0; f < TAM; f++) for (let c = 0; c < TAM; c++) if (tablero[f][c] === 2) n++; return n; }
 
 function comprobarVictoria() {
   const tocadosRival = contarTocados(disparosHechos); const tocadosMios = contarTocados(disparosRecibidos);
   document.getElementById('barcosRestantes').textContent = `Casillas tocadas → Tú: ${tocadosMios}/${TOTAL_CASILLAS_BARCO} | Rival: ${tocadosRival}/${TOTAL_CASILLAS_BARCO}`;
   if (tocadosRival === TOTAL_CASILLAS_BARCO) { 
-    document.getElementById('log').textContent = `🏆 ¡${miNombre} ha ganado!`; document.getElementById('turnoInfo').textContent = '🏆 ¡VICTORIA!'; 
+    document.getElementById('log').textContent = `🏆 ¡${miNombre} ha ganado!`; document.getElementById('textoTurno').textContent = '🏆 ¡VICTORIA!'; 
     Sonido.victoria(); registrarVictoria(); 
     agregarMensajeChat('sistema', `🏆 ¡${miNombre} ha ganado la partida!`); 
     mostrarModalRevancha(true); detenerTemporizador(); partidaIniciada = false; return true; 
   }
   if (tocadosMios === TOTAL_CASILLAS_BARCO) { 
-    document.getElementById('log').textContent = `💀 ¡${rivalNombre} ha ganado!`; document.getElementById('turnoInfo').textContent = '💀 Derrota...'; 
+    document.getElementById('log').textContent = `💀 ¡${rivalNombre} ha ganado!`; document.getElementById('textoTurno').textContent = '💀 Derrota...'; 
     Sonido.derrota(); agregarMensajeChat('sistema', `💀 ¡${rivalNombre} ha ganado la partida!`); 
     mostrarModalRevancha(false); detenerTemporizador(); partidaIniciada = false; return true; 
   }

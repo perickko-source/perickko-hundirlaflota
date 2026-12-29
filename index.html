@@ -59,6 +59,34 @@
     display: none;
   }
 
+  /* Temporizador */
+  #temporizador {
+    position: fixed;
+    top: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.6);
+    padding: 10px 20px;
+    border-radius: 25px;
+    font-size: 24px;
+    font-weight: bold;
+    color: #f1c40f;
+    z-index: 100;
+    display: none;
+    border: 2px solid #f1c40f;
+    transition: all 0.3s ease;
+  }
+  #temporizador.visible { display: block; }
+  #temporizador.urgente {
+    color: #e74c3c;
+    border-color: #e74c3c;
+    animation: parpadeo 0.5s ease-in-out infinite;
+  }
+  @keyframes parpadeo {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
   #panelHundidos {
     display: none;
     max-width: 500px;
@@ -200,7 +228,6 @@
   #log { font-size: 18px; min-height: 24px; color: #f1c40f; }
   #barcosRestantes { font-size: 14px; color: #bdc3c7; }
 
-  /* Canvas de partículas */
   #canvasParticulas {
     position: fixed;
     top: 0;
@@ -211,9 +238,6 @@
     z-index: 999;
   }
 
-  /* =========================================
-     MODAL DE REVANCHA
-     ========================================= */
   #modalOverlay {
     position: fixed;
     top: 0; left: 0; width: 100%; height: 100%;
@@ -282,6 +306,7 @@
 
 <button id="btnMute" title="Silenciar/Activar sonido">🔊</button>
 <div id="marcador">🏆 Victorias: <span id="contadorVictorias">0</span></div>
+<div id="temporizador">⏱️ <span id="tiempoRestante">45</span>s</div>
 
 <div id="pantallaNombre">
   <h1>⚓ Hundir la Flota Online</h1>
@@ -357,10 +382,8 @@
   <p id="barcosRestantes"></p>
 </div>
 
-<!-- Canvas para partículas -->
 <canvas id="canvasParticulas"></canvas>
 
-<!-- MODAL DE REVANCHA -->
 <div id="modalOverlay">
   <div id="modalCaja">
     <div id="modalPerdedor" style="display:none;">
@@ -375,9 +398,6 @@
 </div>
 
 <script>
-// ============================================================
-// 🎆 SISTEMA DE PARTÍCULAS
-// ============================================================
 const canvas = document.getElementById('canvasParticulas');
 const ctx = canvas.getContext('2d');
 let particulas = [];
@@ -396,7 +416,6 @@ class Particula {
     this.tipo = tipo;
     
     if (tipo === 'impacto') {
-      // Partículas rojas/naranjas para impacto
       this.vx = (Math.random() - 0.5) * 8;
       this.vy = (Math.random() - 0.5) * 8 - 2;
       this.vida = 1;
@@ -404,7 +423,6 @@ class Particula {
       this.tamano = Math.random() * 4 + 2;
       this.color = `hsl(${Math.random() * 30 + 10}, 100%, 50%)`;
     } else if (tipo === 'hundido') {
-      // Partículas más grandes y dramáticas para hundido
       this.vx = (Math.random() - 0.5) * 12;
       this.vy = (Math.random() - 0.5) * 12 - 3;
       this.vida = 1;
@@ -412,7 +430,6 @@ class Particula {
       this.tamano = Math.random() * 6 + 3;
       this.color = `hsl(${Math.random() * 40 + 10}, 100%, ${Math.random() * 30 + 40}%)`;
     } else if (tipo === 'agua') {
-      // Partículas azules para agua
       this.vx = (Math.random() - 0.5) * 6;
       this.vy = (Math.random() - 0.5) * 6 - 1;
       this.vida = 1;
@@ -469,16 +486,13 @@ animarParticulas();
 function obtenerPosicionCelda(divId, f, c) {
   const div = document.getElementById(divId);
   const rect = div.getBoundingClientRect();
-  const tamCelda = 32; // Tamaño base
+  const tamCelda = 32;
   const gap = 2;
   const x = rect.left + c * (tamCelda + gap) + tamCelda / 2;
   const y = rect.top + f * (tamCelda + gap) + tamCelda / 2;
   return { x, y };
 }
 
-// ============================================================
-// 🎵 MÓDULO DE SONIDOS HÍBRIDO (MP3 + Sintetizador)
-// ============================================================
 const Sonido = (() => {
   let ctx = null;
   let muted = false;
@@ -583,7 +597,8 @@ const Sonido = (() => {
     conexion(){ init(); tono(800, 0.1, 'sine', 0.2); tono(1200, 0.15, 'sine', 0.2, 0.1); },
     inicio()  { init(); tono(523, 0.1, 'triangle', 0.2); tono(659, 0.1, 'triangle', 0.2, 0.1); tono(784, 0.2, 'triangle', 0.25, 0.2); },
     copiado() { init(); tono(1000, 0.08, 'sine', 0.2); tono(1500, 0.1, 'sine', 0.2, 0.08); },
-    revancha(){ init(); tono(600, 0.1, 'triangle', 0.2); tono(800, 0.1, 'triangle', 0.2, 0.1); tono(1000, 0.15, 'triangle', 0.25, 0.2); }
+    revancha(){ init(); tono(600, 0.1, 'triangle', 0.2); tono(800, 0.1, 'triangle', 0.2, 0.1); tono(1000, 0.15, 'triangle', 0.25, 0.2); },
+    tiempoAgotado() { init(); tono(200, 0.3, 'sawtooth', 0.3); tono(150, 0.4, 'sawtooth', 0.3, 0.2); }
   };
 })();
 
@@ -591,6 +606,7 @@ const TAM = 10;
 const BARCOS = [4, 3, 3, 2, 2, 2, 1, 1, 1, 1];
 const TOTAL_CASILLAS_BARCO = BARCOS.reduce((a, b) => a + b, 0);
 const TOTAL_BARCOS = BARCOS.length;
+const TIEMPO_TURNO = 45;
 
 let miNombre = '';
 let rivalNombre = '';
@@ -615,6 +631,10 @@ let barcosHundidosMios = 0;
 let barcosHundidosRival = 0;
 let barcosHundidosRivalSet = new Set();
 let barcosHundidosMiosSet = new Set();
+
+// Temporizador
+let tiempoRestante = TIEMPO_TURNO;
+let intervaloTemporizador = null;
 
 document.getElementById('btnMute').onclick = () => {
   const muted = Sonido.toggleMute();
@@ -642,6 +662,50 @@ function actualizarPanelHundidos() {
   document.getElementById('hundidosRival').textContent = barcosHundidosRival;
   document.getElementById('totalBarcos').textContent = TOTAL_BARCOS;
   document.getElementById('totalBarcos2').textContent = TOTAL_BARCOS;
+}
+
+// ============================================================
+// ⏱️ TEMPORIZADOR
+// ============================================================
+function iniciarTemporizador() {
+  detenerTemporizador();
+  tiempoRestante = TIEMPO_TURNO;
+  actualizarDisplayTemporizador();
+  document.getElementById('temporizador').classList.add('visible');
+  
+  intervaloTemporizador = setInterval(() => {
+    tiempoRestante--;
+    actualizarDisplayTemporizador();
+    
+    if (tiempoRestante <= 0) {
+      detenerTemporizador();
+      Sonido.tiempoAgotado();
+      agregarMensajeChat('sistema', `⏰ ¡Se acabó el tiempo de ${miNombre}!`);
+      conexion.send({ tipo: 'tiempo_agotado' });
+      esMiTurno = false;
+      actualizarVista();
+    }
+  }, 1000);
+}
+
+function detenerTemporizador() {
+  if (intervaloTemporizador) {
+    clearInterval(intervaloTemporizador);
+    intervaloTemporizador = null;
+  }
+  document.getElementById('temporizador').classList.remove('visible');
+}
+
+function actualizarDisplayTemporizador() {
+  const display = document.getElementById('tiempoRestante');
+  const temporizador = document.getElementById('temporizador');
+  display.textContent = tiempoRestante;
+  
+  if (tiempoRestante <= 10) {
+    temporizador.classList.add('urgente');
+  } else {
+    temporizador.classList.remove('urgente');
+  }
 }
 
 document.getElementById('btnContinuar').onclick = () => {
@@ -730,6 +794,7 @@ function configurarConexion() {
       Sonido.error();
       agregarMensajeChat('sistema', '⚠️ El rival se ha desconectado');
       partidaIniciada = false;
+      detenerTemporizador();
     } else {
       alert('⚠️ El host se ha desconectado antes de empezar');
       location.reload();
@@ -746,6 +811,7 @@ function irAPantallaColocacion() {
   document.getElementById('modalGanador').style.display = 'none';
   document.getElementById('btnModalPedirRevancha').disabled = false;
   document.getElementById('btnModalPedirRevancha').textContent = 'Pedir la revancha';
+  detenerTemporizador();
   
   tableroPropio = crearTableroVacio();
   barcosColocados = [];
@@ -1025,6 +1091,11 @@ function iniciarPartida() {
   agregarMensajeChat('sistema', '🏁 ¡Comienza la batalla!');
   agregarMensajeChat('sistema', esMiTurno ? '🎯 Atacas tú primero' : `⏳ Ataca ${rivalNombre} primero`);
   actualizarVista();
+  
+  // Iniciar temporizador si es mi turno
+  if (esMiTurno) {
+    iniciarTemporizador();
+  }
 }
 
 function crearTableroVacio() {
@@ -1098,7 +1169,8 @@ function comprobarVictoria() {
     Sonido.victoria();
     registrarVictoria();
     agregarMensajeChat('sistema', `🏆 ¡${miNombre} ha ganado la partida!`);
-    mostrarModalRevancha(true); 
+    mostrarModalRevancha(true);
+    detenerTemporizador();
     partidaIniciada = false;
     return true;
   }
@@ -1107,7 +1179,8 @@ function comprobarVictoria() {
     document.getElementById('turnoInfo').textContent = '💀 Derrota...';
     Sonido.derrota();
     agregarMensajeChat('sistema', `💀 ¡${rivalNombre} ha ganado la partida!`);
-    mostrarModalRevancha(false); 
+    mostrarModalRevancha(false);
+    detenerTemporizador();
     partidaIniciada = false;
     return true;
   }
@@ -1134,6 +1207,7 @@ function reiniciarParaRevancha() {
   document.getElementById('modalGanador').style.display = 'none';
   document.getElementById('btnModalPedirRevancha').disabled = false;
   document.getElementById('btnModalPedirRevancha').textContent = 'Pedir la revancha';
+  detenerTemporizador();
   irAPantallaColocacion();
 }
 
@@ -1164,6 +1238,7 @@ function disparar(f, c) {
   conexion.send({ tipo: 'disparo', f, c });
   disparosHechos[f][c] = 1;
   esMiTurno = false;
+  detenerTemporizador();
   actualizarVista();
   document.getElementById('log').textContent = 'Esperando respuesta...';
 }
@@ -1237,7 +1312,6 @@ function manejarMensaje(data) {
           agregarMensajeChat('hundido-msg', msg);
           document.getElementById('log').textContent = msg;
           
-          // Partículas de hundido en mi tablero
           const pos = obtenerPosicionCelda('miTablero', data.f, data.c);
           crearExplosion(pos.x, pos.y, 'hundido', 50);
           
@@ -1259,7 +1333,6 @@ function manejarMensaje(data) {
           Sonido.impacto();
           document.getElementById('log').textContent = `💥 ¡${rivalNombre} te ha dado!`;
           
-          // Partículas de impacto en mi tablero
           const pos = obtenerPosicionCelda('miTablero', data.f, data.c);
           crearExplosion(pos.x, pos.y, 'impacto', 20);
         }
@@ -1274,7 +1347,6 @@ function manejarMensaje(data) {
       Sonido.agua();
       document.getElementById('log').textContent = `💦 ${rivalNombre} ha fallado`;
       
-      // Partículas de agua en mi tablero
       const pos = obtenerPosicionCelda('miTablero', data.f, data.c);
       crearExplosion(pos.x, pos.y, 'agua', 15);
     }
@@ -1283,8 +1355,10 @@ function manejarMensaje(data) {
     
     if (tocado) {
        esMiTurno = false;
+       detenerTemporizador();
     } else {
        esMiTurno = true;
+       iniciarTemporizador();
     }
     
     actualizarVista();
@@ -1297,16 +1371,16 @@ function manejarMensaje(data) {
       Sonido.impacto();
       document.getElementById('log').textContent = '🎯 ¡Impacto! Sigues tirando.';
       esMiTurno = true;
+      iniciarTemporizador();
       
-      // Partículas de impacto en tablero enemigo
       const pos = obtenerPosicionCelda('enemigoTablero', data.f, data.c);
       crearExplosion(pos.x, pos.y, 'impacto', 20);
     } else {
       Sonido.agua();
       document.getElementById('log').textContent = '💦 Has fallado. Turno del rival.';
       esMiTurno = false;
+      detenerTemporizador();
       
-      // Partículas de agua en tablero enemigo
       const pos = obtenerPosicionCelda('enemigoTablero', data.f, data.c);
       crearExplosion(pos.x, pos.y, 'agua', 15);
     }
@@ -1332,10 +1406,15 @@ function manejarMensaje(data) {
     const msg = `🎯 ¡Has HUNDIDO el barco enemigo de ${data.tam} casillas!`;
     agregarMensajeChat('hundido-msg', msg);
     
-    // Partículas de hundido en tablero enemigo
     const pos = obtenerPosicionCelda('enemigoTablero', data.casillas[0][0], data.casillas[0][1]);
     crearExplosion(pos.x, pos.y, 'hundido', 50);
     
+    actualizarVista();
+  }
+  else if (data.tipo === 'tiempo_agotado') {
+    agregarMensajeChat('sistema', `⏰ ¡${rivalNombre} se quedó sin tiempo!`);
+    esMiTurno = true;
+    iniciarTemporizador();
     actualizarVista();
   }
   else if (data.tipo === 'pedir_revancha') {
@@ -1344,6 +1423,7 @@ function manejarMensaje(data) {
     document.getElementById('modalGanador').style.display = 'block';
     document.getElementById('modalGanadorTexto').textContent = `${rivalNombre} pide revancha`;
     document.getElementById('modalOverlay').classList.add('visible');
+    detenerTemporizador();
   }
   else if (data.tipo === 'aceptar_revancha') {
     Sonido.inicio();

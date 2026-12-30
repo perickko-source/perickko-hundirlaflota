@@ -38,6 +38,7 @@
   #btnMute { position: fixed; top: 15px; right: 15px; background: #2c5282; padding: 8px 12px; font-size: 20px; z-index: 100; }
   #marcador { position: fixed; top: 15px; left: 15px; background: rgba(0,0,0,0.4); padding: 8px 16px; border-radius: 20px; font-size: 16px; font-weight: bold; color: #f1c40f; z-index: 100; display: none; }
   
+  /* Contenedor de turno con dos celdas de tamaño fijo */
   #turnoInfo {
     display: flex;
     justify-content: center;
@@ -52,9 +53,14 @@
     font-size: 26px;
     font-weight: bold;
   }
+  /* Celda del cronómetro: siempre reserva espacio y centra el contenido */
   #celdaCrono {
     min-width: 120px;
+    min-height: 40px;
     text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
   #temporizador {
     background: rgba(0,0,0,0.5);
@@ -467,7 +473,6 @@ document.getElementById('btnEmojis').onclick = (e) => {
   togglePanelEmojis();
 };
 
-// Cerrar panel al hacer clic fuera
 document.addEventListener('click', (e) => {
   const panel = document.getElementById('panelEmojis');
   const btnEmojis = document.getElementById('btnEmojis');

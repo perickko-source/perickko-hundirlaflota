@@ -85,15 +85,17 @@
     border-radius: 3px; 
     transition: background 0.2s; 
     position: relative;
-    z-index: 2;
+    z-index: 10;
   }
   
-  /* REGLA GLOBAL: NINGUNA imagen dentro del tablero puede bloquear clicks */
-  .tablero img {
-    pointer-events: none !important;
+  /* Barcos con background-image (se estiran bien) */
+  .barco-bg {
     position: absolute;
-    z-index: 1;
-    display: block;
+    z-index: 5;
+    pointer-events: none !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+    background-color: transparent;
   }
 
   .celda.agua { background: #3498db; }
@@ -536,54 +538,47 @@ function renderPanelBarcos() {
 }
 
 // ============================================================
-// 🚢 RENDERIZADO DE BARCOS - VERSIÓN ULTRA SIMPLE
+// 🚢 RENDERIZADO CON BACKGROUND-IMAGE (como antes, que funcionaba)
 // ============================================================
 
-function crearImagenBarco(barco, esHundido = false) {
-  const img = document.createElement('img');
-  img.src = barco.img || getImagenBarco(barco.tam);
-  img.alt = 'Barco';
-  // Forzar que no bloquee clicks (doble seguridad)
-  img.style.pointerEvents = 'none';
-  img.style.position = 'absolute';
-  img.style.zIndex = '1';
+function crearBarcoBg(barco, esHundido = false) {
+  const div = document.createElement('div');
+  div.className = 'barco-bg';
+  
+  const img = barco.img || getImagenBarco(barco.tam);
+  div.style.backgroundImage = `url('${img}')`;
   
   if (esHundido) {
-    img.style.filter = 'brightness(0.5) grayscale(0.8)';
+    div.style.filter = 'brightness(0.5) grayscale(0.8)';
   }
   
   const left = barco.c * CELDA_CON_GAP;
   const top = barco.f * CELDA_CON_GAP;
   
   if (barco.horizontal) {
-    // Horizontal: ancho = N celdas + (N-1) gaps, alto = 1 celda
     const ancho = barco.tam * TAM_CELDA + (barco.tam - 1) * GAP;
-    img.style.left = `${left}px`;
-    img.style.top = `${top}px`;
-    img.style.width = `${ancho}px`;
-    img.style.height = `${TAM_CELDA}px`;
+    div.style.left = `${left}px`;
+    div.style.top = `${top}px`;
+    div.style.width = `${ancho}px`;
+    div.style.height = `${TAM_CELDA}px`;
   } else {
-    // Vertical
     if (barco.tam === 1) {
-      // No rotar
-      img.style.left = `${left}px`;
-      img.style.top = `${top}px`;
-      img.style.width = `${TAM_CELDA}px`;
-      img.style.height = `${TAM_CELDA}px`;
+      div.style.left = `${left}px`;
+      div.style.top = `${top}px`;
+      div.style.width = `${TAM_CELDA}px`;
+      div.style.height = `${TAM_CELDA}px`;
     } else {
-      // Rotar 90deg desde la esquina superior izquierda
       const ancho = barco.tam * TAM_CELDA + (barco.tam - 1) * GAP;
-      // Posicionar la imagen desplazada a la derecha para que al rotar quede en su sitio
-      img.style.left = `${left + TAM_CELDA}px`;
-      img.style.top = `${top}px`;
-      img.style.width = `${ancho}px`;
-      img.style.height = `${TAM_CELDA}px`;
-      img.style.transform = 'rotate(90deg)';
-      img.style.transformOrigin = '0 0';
+      div.style.left = `${left + TAM_CELDA}px`;
+      div.style.top = `${top}px`;
+      div.style.width = `${ancho}px`;
+      div.style.height = `${TAM_CELDA}px`;
+      div.style.transform = 'rotate(90deg)';
+      div.style.transformOrigin = '0 0';
     }
   }
   
-  return img;
+  return div;
 }
 
 function renderTableroColocacion() {
@@ -602,8 +597,7 @@ function renderTableroColocacion() {
   }
   
   barcosColocados.forEach(barco => {
-    const imgBarco = crearImagenBarco(barco);
-    div.appendChild(imgBarco);
+    div.appendChild(crearBarcoBg(barco));
   });
 }
 
@@ -640,12 +634,10 @@ function renderTablero(divId, tablero, esEnemigo) {
     }
   }
 
-  // Añadir barcos solo en nuestro tablero
   if (!esEnemigo) {
     barcosColocados.forEach(barco => {
       const estaHundido = barcosHundidosRivalSet.has(barco.indice);
-      const imgBarco = crearImagenBarco(barco, estaHundido);
-      div.appendChild(imgBarco);
+      div.appendChild(crearBarcoBg(barco, estaHundido));
     });
   }
 }

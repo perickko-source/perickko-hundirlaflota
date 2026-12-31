@@ -88,42 +88,17 @@
     z-index: 1;
   }
   
-  /* Contenedor del barco - tiene el tamaño exacto de las celdas que ocupa */
+  /* Contenedor del barco - SIN overflow, SIN transform */
   .barco-img-container {
     position: absolute;
-    pointer-events: none; /* Los clicks atraviesan */
+    pointer-events: none;
     z-index: 10;
-    overflow: visible;
   }
   
-  /* La imagen dentro del contenedor */
+  /* La imagen dentro */
   .barco-img-container img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
     display: block;
     pointer-events: none;
-  }
-  
-  /* Tamaños horizontales (ancho x alto) */
-  .barco-h-4 { width: 134px; height: 32px; }
-  .barco-h-3 { width: 100px; height: 32px; }
-  .barco-h-2 { width: 66px; height: 32px; }
-  .barco-h-1 { width: 32px; height: 32px; }
-
-  /* Tamaños verticales (ancho x alto) - intercambiados */
-  .barco-v-4 { width: 32px; height: 134px; }
-  .barco-v-3 { width: 32px; height: 100px; }
-  .barco-v-2 { width: 32px; height: 66px; }
-  /* barco-v-1 NO EXISTE - los de 1 casilla no rotan */
-
-  /* Rotación de la imagen para barcos verticales */
-  .barco-img-container img.rotado {
-    transform: rotate(90deg);
-    transform-origin: center center;
-    /* Ajustar el tamaño para que encaje después de rotar */
-    width: 100vh; /* Temporal, se ajusta con JS */
-    height: 100vw; /* Temporal, se ajusta con JS */
   }
 
   .celda.agua { background: #3498db; }
@@ -386,7 +361,7 @@ const TOTAL_BARCOS = BARCOS.length;
 const TIEMPO_TURNO = 45;
 const TAM_CELDA = 32;
 const GAP = 2;
-const CELDA_CON_GAP = TAM_CELDA + GAP; // 34px
+const CELDA_CON_GAP = TAM_CELDA + GAP;
 
 let miNombre = ''; let rivalNombre = ''; let soyHost = false; let peer = null; let conexion = null;
 let tableroPropio = []; let barcosColocados = []; let barcoSeleccionado = 0; let orientacion = 'H';
@@ -565,7 +540,7 @@ function renderPanelBarcos() {
 }
 
 // ============================================================
-// 🚢 RENDERIZADO DE BARCOS - VERSIÓN CORREGIDA
+// 🚢 RENDERIZADO DE BARCOS - VERSIÓN FINAL SIMPLE
 // ============================================================
 
 function crearElementoBarco(barco, esHundido = false) {
@@ -582,7 +557,7 @@ function crearElementoBarco(barco, esHundido = false) {
   
   container.appendChild(img);
   
-  // Calcular posición y tamaño
+  // Calcular posición
   const left = barco.c * CELDA_CON_GAP;
   const top = barco.f * CELDA_CON_GAP;
   
@@ -590,26 +565,36 @@ function crearElementoBarco(barco, esHundido = false) {
   container.style.top = `${top}px`;
   
   if (barco.horizontal) {
-    // Horizontal: usar clase barco-h-N
-    container.classList.add(`barco-h-${barco.tam}`);
-    // La imagen no necesita rotación
+    // Horizontal: ancho = N celdas + (N-1) gaps, alto = 1 celda
+    const ancho = barco.tam * TAM_CELDA + (barco.tam - 1) * GAP;
+    container.style.width = `${ancho}px`;
+    container.style.height = `${TAM_CELDA}px`;
+    img.style.width = '100%';
+    img.style.height = '100%';
+    img.style.objectFit = 'contain';
   } else {
     // Vertical
     if (barco.tam === 1) {
-      // Los barcos de 1 casilla NO rotan
-      container.classList.add('barco-h-1');
+      // No rotar
+      container.style.width = `${TAM_CELDA}px`;
+      container.style.height = `${TAM_CELDA}px`;
+      img.style.width = '100%';
+      img.style.height = '100%';
+      img.style.objectFit = 'contain';
     } else {
-      // Barcos verticales de 2, 3, 4 casillas
-      container.classList.add(`barco-v-${barco.tam}`);
-      // Rotar la imagen 90 grados
-      img.classList.add('rotado');
-      // Ajustar dimensiones de la imagen rotada
-      // El contenedor es estrecho y alto, la imagen debe llenarlo después de rotar
-      const anchoContenedor = 32;
-      const altoContenedor = barco.tam * CELDA_CON_GAP - GAP;
-      // Después de rotar 90deg, el ancho de la imagen se convierte en alto y viceversa
-      img.style.width = `${altoContenedor}px`;
-      img.style.height = `${anchoContenedor}px`;
+      // Rotar contenedor 90deg
+      const ancho = barco.tam * TAM_CELDA + (barco.tam - 1) * GAP;
+      container.style.width = `${ancho}px`;
+      container.style.height = `${TAM_CELDA}px`;
+      img.style.width = '100%';
+      img.style.height = '100%';
+      img.style.objectFit = 'contain';
+      // Rotar todo el contenedor
+      container.style.transform = `rotate(90deg)`;
+      container.style.transformOrigin = 'top left';
+      // Ajustar posición después de rotar
+      container.style.left = `${left + TAM_CELDA}px`;
+      container.style.top = `${top}px`;
     }
   }
   
@@ -620,7 +605,6 @@ function renderTableroColocacion() {
   const div = document.getElementById('tableroColocacion'); 
   div.innerHTML = '';
   
-  // Crear celdas base
   for (let f = 0; f < TAM; f++) {
     for (let c = 0; c < TAM; c++) {
       const celda = document.createElement('div'); 
@@ -632,7 +616,6 @@ function renderTableroColocacion() {
     }
   }
   
-  // Dibujar barcos colocados
   barcosColocados.forEach(barco => {
     const barcoElem = crearElementoBarco(barco);
     div.appendChild(barcoElem);
@@ -643,7 +626,6 @@ function renderTablero(divId, tablero, esEnemigo) {
   const div = document.getElementById(divId); 
   div.innerHTML = '';
   
-  // Crear celdas base
   for (let f = 0; f < TAM; f++) {
     for (let c = 0; c < TAM; c++) {
       const celda = document.createElement('div'); 
@@ -673,7 +655,6 @@ function renderTablero(divId, tablero, esEnemigo) {
     }
   }
 
-  // Dibujar barcos solo en nuestro tablero
   if (!esEnemigo) {
     barcosColocados.forEach(barco => {
       const estaHundido = barcosHundidosRivalSet.has(barco.indice);

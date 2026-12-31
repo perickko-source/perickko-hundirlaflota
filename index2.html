@@ -85,26 +85,31 @@
     border-radius: 3px; 
     transition: background 0.2s; 
     position: relative;
-    z-index: 1;
+    z-index: 2; /* Las celdas están por encima de los barcos */
+    cursor: default;
   }
   
-  /* Contenedor del barco - SIN overflow, SIN transform */
+  /* Contenedor del barco - SIEMPRE debajo de las celdas */
   .barco-img-container {
     position: absolute;
-    pointer-events: none;
-    z-index: 10;
+    pointer-events: none !important; /* Forzar que no bloquee clicks */
+    z-index: 1; /* Por debajo de las celdas */
   }
   
-  /* La imagen dentro */
+  /* La imagen dentro - TAMPOCO bloquea clicks */
   .barco-img-container img {
     display: block;
-    pointer-events: none;
+    pointer-events: none !important;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
   }
 
   .celda.agua { background: #3498db; }
   .celda.tocado { background: #e74c3c; }
   .celda.hundido { background: #7b241c; border-color: #f1c40f; }
-  .celda.disparar:hover { background: #f39c12; cursor: crosshair; }
+  .celda.disparar { cursor: crosshair !important; }
+  .celda.disparar:hover { background: #f39c12; }
   .celda.preview { background: #f39c12; opacity: 0.7; }
   .celda.invalid { background: #c0392b; opacity: 0.7; }
 
@@ -539,17 +544,15 @@ function renderPanelBarcos() {
   });
 }
 
-// ============================================================
-// 🚢 RENDERIZADO DE BARCOS - VERSIÓN FINAL SIMPLE
-// ============================================================
-
 function crearElementoBarco(barco, esHundido = false) {
   const container = document.createElement('div');
   container.className = 'barco-img-container';
+  container.style.pointerEvents = 'none'; // Forzar en JS también
   
   const img = document.createElement('img');
   img.src = barco.img || getImagenBarco(barco.tam);
   img.alt = 'Barco';
+  img.style.pointerEvents = 'none'; // Forzar en JS también
   
   if (esHundido) {
     img.style.filter = 'brightness(0.5) grayscale(0.8)';
@@ -557,7 +560,6 @@ function crearElementoBarco(barco, esHundido = false) {
   
   container.appendChild(img);
   
-  // Calcular posición
   const left = barco.c * CELDA_CON_GAP;
   const top = barco.f * CELDA_CON_GAP;
   
@@ -565,36 +567,20 @@ function crearElementoBarco(barco, esHundido = false) {
   container.style.top = `${top}px`;
   
   if (barco.horizontal) {
-    // Horizontal: ancho = N celdas + (N-1) gaps, alto = 1 celda
     const ancho = barco.tam * TAM_CELDA + (barco.tam - 1) * GAP;
     container.style.width = `${ancho}px`;
     container.style.height = `${TAM_CELDA}px`;
-    img.style.width = '100%';
-    img.style.height = '100%';
-    img.style.objectFit = 'contain';
   } else {
-    // Vertical
     if (barco.tam === 1) {
-      // No rotar
       container.style.width = `${TAM_CELDA}px`;
       container.style.height = `${TAM_CELDA}px`;
-      img.style.width = '100%';
-      img.style.height = '100%';
-      img.style.objectFit = 'contain';
     } else {
-      // Rotar contenedor 90deg
       const ancho = barco.tam * TAM_CELDA + (barco.tam - 1) * GAP;
       container.style.width = `${ancho}px`;
       container.style.height = `${TAM_CELDA}px`;
-      img.style.width = '100%';
-      img.style.height = '100%';
-      img.style.objectFit = 'contain';
-      // Rotar todo el contenedor
       container.style.transform = `rotate(90deg)`;
       container.style.transformOrigin = 'top left';
-      // Ajustar posición después de rotar
       container.style.left = `${left + TAM_CELDA}px`;
-      container.style.top = `${top}px`;
     }
   }
   
@@ -626,6 +612,7 @@ function renderTablero(divId, tablero, esEnemigo) {
   const div = document.getElementById(divId); 
   div.innerHTML = '';
   
+  // Primero crear todas las celdas
   for (let f = 0; f < TAM; f++) {
     for (let c = 0; c < TAM; c++) {
       const celda = document.createElement('div'); 
@@ -648,13 +635,15 @@ function renderTablero(divId, tablero, esEnemigo) {
         }
         if (valor === 0 && esMiTurno && partidaIniciada) { 
           celda.classList.add('disparar'); 
-          celda.onclick = () => disparar(f, c); 
+          // Asignar el evento de disparo directamente
+          celda.onclick = () => disparar(f, c);
         }
       }
       div.appendChild(celda);
     }
   }
 
+  // Luego añadir los barcos (que no bloquean clicks)
   if (!esEnemigo) {
     barcosColocados.forEach(barco => {
       const estaHundido = barcosHundidosRivalSet.has(barco.indice);
@@ -663,7 +652,6 @@ function renderTablero(divId, tablero, esEnemigo) {
     });
   }
 }
-// ============================================================
 
 function obtenerCasillas(f, c, tam, horiz) { const casillas = []; for (let i = 0; i < tam; i++) { const nf = horiz ? f : f + i; const nc = horiz ? c + i : c; casillas.push([nf, nc]); } return casillas; }
 

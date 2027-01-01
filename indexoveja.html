@@ -264,7 +264,7 @@
 <body>
 
 <button id="btnMute" title="Silenciar/Activar sonido">🔊</button>
-<div id="versionJuego">Version 7.9</div>
+<div id="versionJuego">Version 7.10</div>
 <div id="marcador">🏆 Victorias: <span id="contadorVictorias">0</span></div>
 
 <div id="pantallaNombre">
@@ -1322,24 +1322,20 @@ async function usarBurro(indice) {
 }
 
 function generarRecorridoOveja() {
-  // Cinco impactos repartidos en un recorrido serpenteante izquierda-derecha.
+  // Diez saltos durante cinco segundos; solo cinco llevan cagarruta/impacto.
   const recorrido = [];
-  const filas = [];
+  const disponibles = [];
   for (let f = 0; f < TAM; f++) {
-    if (Array.from({length:TAM}, (_,c) => c).some(c => disparosHechos[f][c] === 0)) filas.push(f);
+    for (let c = 0; c < TAM; c++) {
+      if (disparosHechos[f][c] === 0) disponibles.push([f,c]);
+    }
   }
-  for (let i = filas.length - 1; i > 0; i--) {
+  for (let i = disponibles.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [filas[i], filas[j]] = [filas[j], filas[i]];
+    [disponibles[i], disponibles[j]] = [disponibles[j], disponibles[i]];
   }
-  const seleccionadas = filas.slice(0, 5).sort((a,b) => a-b);
-  seleccionadas.forEach((f, i) => {
-    const libres = [];
-    for (let c = 0; c < TAM; c++) if (disparosHechos[f][c] === 0) libres.push(c);
-    if (!libres.length) return;
-    const c = i % 2 === 0 ? libres[libres.length - 1] : libres[0];
-    recorrido.push([f,c]);
-  });
+  // Cada punto es un salto; el tercer valor indica si suelta cagarruta.
+  disponibles.slice(0, 10).forEach(([f,c], i) => recorrido.push([f,c, i % 2 === 0]));
   return recorrido;
 }
 
@@ -1366,22 +1362,28 @@ async function animarOvejaEnTablero(idTablero, recorrido, resultados = null) {
     img.style.top = `${f * paso - 76}px`;
     await esperar(tiempoPorPunto * 0.55);
 
-    // La bolita cae sobre la casilla: ella produce el impacto, no la oveja.
-    const bola = document.createElement('div');
-    bola.className = 'bolita-oveja';
-    bola.style.left = `${c * paso + celda * 0.35}px`;
-    bola.style.top = `${f * paso - 4}px`;
-    tablero.appendChild(bola);
-    await esperar(tiempoPorPunto * 0.12);
-    const target = tablero.children[f * TAM + c];
-    const resultado = resultados?.find(r => r.f === f && r.c === c);
-    if (resultado && target) {
-      target.classList.remove('disparar', 'onda-expansiva', 'barco', 'barco-hundido');
-      target.classList.add(resultado.tocado ? 'tocado' : 'agua');
-      if (resultado.tocado) Sonido.impacto(); else Sonido.agua();
+    const suelta = recorrido[i][2] !== false;
+    let bola = null;
+    if (suelta) {
+      // Solo cinco de los diez saltos sueltan cagarruta y producen impacto.
+      bola = document.createElement('div');
+      bola.className = 'bolita-oveja';
+      bola.style.left = `${c * paso + celda * 0.35}px`;
+      bola.style.top = `${f * paso - 4}px`;
+      tablero.appendChild(bola);
+      await esperar(tiempoPorPunto * 0.12);
+      const target = tablero.children[f * TAM + c];
+      const resultado = resultados?.find(r => r.f === f && r.c === c);
+      if (resultado && target) {
+        target.classList.remove('disparar', 'onda-expansiva', 'barco', 'barco-hundido');
+        target.classList.add(resultado.tocado ? 'tocado' : 'agua');
+        if (resultado.tocado) Sonido.impacto(); else Sonido.agua();
+      }
+    } else {
+      await esperar(tiempoPorPunto * 0.35);
     }
-    await esperar(tiempoPorPunto * 0.33);
-    bola.remove();
+    await esperar(tiempoPorPunto * (suelta ? 0.33 : 0.10));
+    if (bola) bola.remove();
   }
   img.remove();
   tablero.classList.remove('animando-arma');
@@ -1410,8 +1412,8 @@ async function procesarAtaqueOveja(recorrido) {
   const resultados = [], hundidos = [];
   let huboImpacto = false;
   const unicas = [], vistos = new Set();
-  recorrido.forEach(([f,c]) => {
-    if (Number.isInteger(f) && Number.isInteger(c) && f >= 0 && f < TAM && c >= 0 && c < TAM && !vistos.has(`${f},${c}`)) {
+  recorrido.forEach(([f,c,suelta]) => {
+    if (suelta !== false && Number.isInteger(f) && Number.isInteger(c) && f >= 0 && f < TAM && c >= 0 && c < TAM && !vistos.has(`${f},${c}`)) {
       vistos.add(`${f},${c}`);
       if (disparosRecibidos[f][c] === 0) unicas.push([f,c]);
     }
@@ -1450,8 +1452,8 @@ async function procesarAtaqueBurro(recorrido) {
   let huboImpacto = false;
   const unicas = [];
   const vistos = new Set();
-  recorrido.forEach(([f,c]) => {
-    if (Number.isInteger(f) && Number.isInteger(c) && f >= 0 && f < TAM && c >= 0 && c < TAM && !vistos.has(`${f},${c}`)) {
+  recorrido.forEach(([f,c,suelta]) => {
+    if (suelta !== false && Number.isInteger(f) && Number.isInteger(c) && f >= 0 && f < TAM && c >= 0 && c < TAM && !vistos.has(`${f},${c}`)) {
       vistos.add(`${f},${c}`);
       if (disparosRecibidos[f][c] === 0) unicas.push([f,c]);
     }

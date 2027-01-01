@@ -461,7 +461,9 @@ function dibujarImagenBarco(tablero, barco) {
   const imagen = document.createElement('img');
   imagen.className = 'barco-imagen';
   imagen.src = barco.imagen;
-  imagen.alt = `Barco de ${barco.tam} casilla${barco.tam === 1 ? '' : 's'}`;
+  imagen.alt = '';
+  imagen.setAttribute('aria-label', `Barco de ${barco.tam} casilla${barco.tam === 1 ? '' : 's'}`);
+  imagen.onerror = () => { console.error('No se pudo cargar la ilustración del barco:', barco.imagen); imagen.style.display = 'none'; };
   imagen.draggable = false;
   imagen.style.width = `${ancho}px`;
   imagen.style.height = `${tamCelda}px`;
@@ -628,7 +630,7 @@ function ejecutarAnimacionMoneda(resultado) {
 
 document.getElementById('btnJugarMoneda').onclick = () => {
   document.getElementById('modalMoneda').classList.remove('visible');
-  iniciarPartida(quienEmpiezaSiguiente === 'host');
+  iniciarPartida(soyHost === (quienEmpiezaSiguiente === 'host'));
 };
 
 document.getElementById('btnContinuar').onclick = () => {
@@ -939,7 +941,7 @@ function comprobarAmbosListos() {
     if (primeraPartidaDeSesion) {
       mostrarModalMoneda();
     } else {
-      iniciarPartida(quienEmpiezaSiguiente === 'host');
+      iniciarPartida(soyHost === (quienEmpiezaSiguiente === 'host'));
     }
   } 
 }

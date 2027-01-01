@@ -261,7 +261,7 @@
 <body>
 
 <button id="btnMute" title="Silenciar/Activar sonido">🔊</button>
-<div id="versionJuego">Version 7.1</div>
+<div id="versionJuego">Version 7.2</div>
 <div id="marcador">🏆 Victorias: <span id="contadorVictorias">0</span></div>
 
 <div id="pantallaNombre">
@@ -1227,7 +1227,7 @@ function esperar(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
 
 async function animarBurroEnTablero(idTablero, recorrido) {
   const tablero = document.getElementById(idTablero);
-  if (!tablero) return;
+  if (!tablero || !recorrido || !recorrido.length) return;
   tablero.classList.add('animando-arma');
   const img = document.createElement('img');
   img.className = 'burro-volador';
@@ -1236,14 +1236,41 @@ async function animarBurroEnTablero(idTablero, recorrido) {
   tablero.appendChild(img);
   const celda = parseFloat(getComputedStyle(tablero).getPropertyValue('--tam-celda')) || 32;
   const gap = parseFloat(getComputedStyle(tablero).getPropertyValue('--separacion-celda')) || 2;
+  const paso = celda + gap;
+  const duracionTotal = 6000;
+  const tiempoPorPunto = duracionTotal / recorrido.length;
+  const tiempoCaida = Math.round(tiempoPorPunto * 0.42);
+  const tiempoRebote = Math.round(tiempoPorPunto * 0.25);
+  const tiempoAsentado = tiempoPorPunto - tiempoCaida - tiempoRebote;
+
+  // Entra desde arriba, siempre erguido. En cada objetivo baja, rebota
+  // verticalmente y vuelve a caer; nunca gira ni da volteretas.
+  const [fInicial, cInicial] = recorrido[0];
+  img.style.left = `${cInicial * paso - 22}px`;
+  img.style.top = `-${celda * 3}px`;
+  img.style.transform = 'none';
+  await esperar(80);
+
   for (let i = 0; i < recorrido.length; i++) {
     const [f,c] = recorrido[i];
-    img.style.left = `${c * (celda + gap) - 22}px`;
-    img.style.top = `${f * (celda + gap) - 60}px`;
-    img.style.transform = `rotate(${i % 2 ? 18 : -18}deg)`;
-    await esperar(260);
+    const x = `${c * paso - 22}px`;
+    const y = `${f * paso - 60}px`;
+    img.style.left = x;
+    img.style.top = y;
+    await esperar(tiempoCaida);
+
     const target = tablero.children[f * TAM + c];
-    if (target) { target.classList.remove('onda-expansiva'); void target.offsetWidth; target.classList.add('onda-expansiva'); }
+    if (target) {
+      target.classList.remove('onda-expansiva');
+      void target.offsetWidth;
+      target.classList.add('onda-expansiva');
+    }
+
+    // Rebote recto hacia arriba, manteniendo la imagen vertical.
+    img.style.top = `${f * paso - 86}px`;
+    await esperar(tiempoRebote);
+    img.style.top = y;
+    await esperar(tiempoAsentado);
   }
   img.remove();
   tablero.classList.remove('animando-arma');

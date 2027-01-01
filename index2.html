@@ -85,15 +85,15 @@
     border-radius: 3px; 
     transition: background 0.2s; 
     position: relative;
-    z-index: 2;
+    z-index: 10;
   }
   
-  .barco-img-container {
+  /* Imágenes de barcos - SIMPLE Y DIRECTO */
+  .tablero img.barco-img {
     position: absolute;
     pointer-events: none;
-    z-index: 1;
-    background-size: 100% 100%;
-    background-repeat: no-repeat;
+    z-index: 5;
+    display: block;
   }
 
   .celda.agua { background: #3498db; }
@@ -535,15 +535,18 @@ function renderPanelBarcos() {
   });
 }
 
-function crearBarcoBg(barco, esHundido = false) {
-  const div = document.createElement('div');
-  div.className = 'barco-img-container';
-  
-  const img = barco.img || getImagenBarco(barco.tam);
-  div.style.backgroundImage = `url('${img}')`;
+// ============================================================
+// 🚢 RENDERIZADO CON <img> DIRECTO - SIMPLE
+// ============================================================
+
+function crearBarcoImg(barco, esHundido = false) {
+  const img = document.createElement('img');
+  img.className = 'barco-img';
+  img.src = barco.img || getImagenBarco(barco.tam);
+  img.alt = 'Barco';
   
   if (esHundido) {
-    div.style.filter = 'brightness(0.5) grayscale(0.8)';
+    img.style.filter = 'brightness(0.5) grayscale(0.8)';
   }
   
   const left = barco.c * CELDA_CON_GAP;
@@ -551,28 +554,28 @@ function crearBarcoBg(barco, esHundido = false) {
   
   if (barco.horizontal) {
     const ancho = barco.tam * TAM_CELDA + (barco.tam - 1) * GAP;
-    div.style.left = `${left}px`;
-    div.style.top = `${top}px`;
-    div.style.width = `${ancho}px`;
-    div.style.height = `${TAM_CELDA}px`;
+    img.style.left = `${left}px`;
+    img.style.top = `${top}px`;
+    img.setAttribute('width', ancho);
+    img.setAttribute('height', TAM_CELDA);
   } else {
     if (barco.tam === 1) {
-      div.style.left = `${left}px`;
-      div.style.top = `${top}px`;
-      div.style.width = `${TAM_CELDA}px`;
-      div.style.height = `${TAM_CELDA}px`;
+      img.style.left = `${left}px`;
+      img.style.top = `${top}px`;
+      img.setAttribute('width', TAM_CELDA);
+      img.setAttribute('height', TAM_CELDA);
     } else {
       const ancho = barco.tam * TAM_CELDA + (barco.tam - 1) * GAP;
-      div.style.left = `${left + TAM_CELDA}px`;
-      div.style.top = `${top}px`;
-      div.style.width = `${ancho}px`;
-      div.style.height = `${TAM_CELDA}px`;
-      div.style.transform = 'rotate(90deg)';
-      div.style.transformOrigin = '0 0';
+      img.style.left = `${left + TAM_CELDA}px`;
+      img.style.top = `${top}px`;
+      img.setAttribute('width', ancho);
+      img.setAttribute('height', TAM_CELDA);
+      img.style.transform = 'rotate(90deg)';
+      img.style.transformOrigin = '0 0';
     }
   }
   
-  return div;
+  return img;
 }
 
 function renderTableroColocacion() {
@@ -591,7 +594,7 @@ function renderTableroColocacion() {
   }
   
   barcosColocados.forEach(barco => {
-    div.appendChild(crearBarcoBg(barco));
+    div.appendChild(crearBarcoImg(barco));
   });
 }
 
@@ -631,10 +634,11 @@ function renderTablero(divId, tablero, esEnemigo) {
   if (!esEnemigo) {
     barcosColocados.forEach(barco => {
       const estaHundido = barcosHundidosRivalSet.has(barco.indice);
-      div.appendChild(crearBarcoBg(barco, estaHundido));
+      div.appendChild(crearBarcoImg(barco, estaHundido));
     });
   }
 }
+// ============================================================
 
 function obtenerCasillas(f, c, tam, horiz) { const casillas = []; for (let i = 0; i < tam; i++) { const nf = horiz ? f : f + i; const nc = horiz ? c + i : c; casillas.push([nf, nc]); } return casillas; }
 

@@ -124,7 +124,7 @@
     100% { background: #3498db; transform: scale(1); box-shadow: none; }
   }
 
-  #panelBarcos { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 10px 0; max-width: 600px; margin-left: auto; margin-right: auto; }
+  #panelBarcos { display: flex; justify-content: center; gap: 8px; flex-wrap: nowrap; margin: 10px auto; width: max-content; max-width: 100%; }
   .barco-item { display: flex; gap: 2px; padding: 6px; background: #1e3a5f; border: 2px solid transparent; border-radius: 6px; cursor: pointer; }
   .barco-item:hover:not(.colocado) { border-color: #f39c12; }
   .barco-item.seleccionado { border-color: #f1c40f; background: #2c5282; }
@@ -228,6 +228,7 @@
   #btnJugarMoneda { background: #27ae60; font-size: 18px; padding: 12px 24px; }
 
   @media (max-width: 900px) { 
+    #panelBarcos { flex-wrap: wrap; width: auto; max-width: 600px; }
     .tablero { --tam-celda: 26px; }  
     #columnaChat { width: 100%; max-width: 400px; } 
     #celdaTurno { min-width: 220px; font-size: 22px; }

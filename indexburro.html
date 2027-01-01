@@ -261,7 +261,7 @@
 <body>
 
 <button id="btnMute" title="Silenciar/Activar sonido">🔊</button>
-<div id="versionJuego">Version 7.5</div>
+<div id="versionJuego">Version 7.6</div>
 <div id="marcador">🏆 Victorias: <span id="contadorVictorias">0</span></div>
 
 <div id="pantallaNombre">
@@ -1274,7 +1274,11 @@ async function animarBurroEnTablero(idTablero, recorrido, resultados = null) {
     }
     // Cada aterrizaje reproduce el sonido correspondiente en ambos jugadores.
     const resultado = resultados?.find(r => r.f === f && r.c === c);
-    if (resultado) {
+    if (resultado && target) {
+      // La marca queda pintada inmediatamente al aterrizar, sin esperar
+      // a que termine el recorrido completo del burro.
+      target.classList.remove('disparar', 'onda-expansiva', 'barco', 'barco-hundido');
+      target.classList.add(resultado.tocado ? 'tocado' : 'agua');
       if (resultado.tocado) Sonido.impacto();
       else Sonido.agua();
     }

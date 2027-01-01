@@ -250,7 +250,7 @@
 <body>
 
 <button id="btnMute" title="Silenciar/Activar sonido">🔊</button>
-<div id="versionJuego">Version 6.9</div>
+<div id="versionJuego">Version 7.0</div>
 <div id="marcador">🏆 Victorias: <span id="contadorVictorias">0</span></div>
 
 <div id="pantallaNombre">
@@ -766,11 +766,19 @@ function renderPanelBarcos() {
         barcoSeleccionado = i; 
         Sonido.rotar(); 
         renderPanelBarcos(); 
-        document.getElementById('instruccionColocacion').textContent = `Colocando barco de ${BARCOS[i]} casillas (${orientacion === 'H' ? 'horizontal' : 'vertical'})`; 
+        document.getElementById('instruccionColocacion').textContent = BARCOS[i] === 1
+          ? 'Colocando barco de 1 casilla (sin rotación)'
+          : `Colocando barco de ${BARCOS[i]} casillas (${orientacion === 'H' ? 'horizontal' : 'vertical'})`; 
       }; 
     }
     panel.appendChild(item);
   });
+  const btnRotar = document.getElementById('btnRotar');
+  const esBarcoDeUnaCasilla = BARCOS[barcoSeleccionado] === 1;
+  btnRotar.disabled = esBarcoDeUnaCasilla;
+  btnRotar.textContent = esBarcoDeUnaCasilla
+    ? '🔄 Sin rotación'
+    : `🔄 Rotar (${orientacion === 'H' ? 'Horizontal' : 'Vertical'})`;
 }
 
 function renderTableroColocacion() {
@@ -827,7 +835,7 @@ function cabeBarco(f, c, tam, horiz) {
 function mostrarPreview(f, c) {
   if (barcosColocados.some(b => b.indice === barcoSeleccionado)) return;
   const tam = BARCOS[barcoSeleccionado]; 
-  const horiz = orientacion === 'H'; 
+  const horiz = tam === 1 || orientacion === 'H'; 
   const valido = cabeBarco(f, c, tam, horiz);
   const casillas = obtenerCasillas(f, c, tam, horiz); 
   const celdas = document.querySelectorAll('#tableroColocacion .celda');
@@ -853,7 +861,7 @@ function intentarColocar(f, c) {
     return; 
   }
   const tam = BARCOS[idxBarco]; 
-  const horiz = orientacion === 'H';
+  const horiz = tam === 1 || orientacion === 'H';
   if (!cabeBarco(f, c, tam, horiz)) { 
     Sonido.error(); 
     document.getElementById('estadoColocacion').textContent = '❌ No cabe aquí o toca otro barco'; 
@@ -880,7 +888,7 @@ function colocarAleatorio() {
     let intentos = 0;
     while (!colocado && intentos < 1000) { 
       intentos++; 
-      const horiz = Math.random() < 0.5; 
+      const horiz = tam === 1 ? true : Math.random() < 0.5; 
       const f = Math.floor(Math.random() * TAM); 
       const c = Math.floor(Math.random() * TAM);
       if (cabeBarco(f, c, tam, horiz)) { 
@@ -927,6 +935,7 @@ function actualizarBotonListo() {
 }
 
 document.getElementById('btnRotar').onclick = () => { 
+  if (BARCOS[barcoSeleccionado] === 1) return;
   orientacion = orientacion === 'H' ? 'V' : 'H'; 
   Sonido.rotar(); 
   document.getElementById('btnRotar').textContent = `🔄 Rotar (${orientacion === 'H' ? 'Horizontal' : 'Vertical'})`; 

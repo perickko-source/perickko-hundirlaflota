@@ -104,9 +104,11 @@
   #btnCopiar.copiado { background: #2ecc71; }
   #estadoMenu { color: #bdc3c7; font-style: italic; margin-top: 10px; }
 
-  .tablero { display: grid; grid-template-columns: repeat(10, 32px); gap: 2px; margin: 10px auto; width: fit-content; position: relative; }
-  .celda { width: 32px; height: 32px; background: #1e3a5f; border: 1px solid #4a6fa5; border-radius: 3px; transition: background 0.2s; position: relative; }
-  .celda.barco { background: #7f8c8d; }
+  .tablero { --tam-celda: 32px; --separacion-celda: 2px; display: grid; grid-template-columns: repeat(10, var(--tam-celda)); gap: var(--separacion-celda); margin: 10px auto; width: fit-content; position: relative; }
+  .celda { width: var(--tam-celda); height: var(--tam-celda); background: #1e3a5f; border: 1px solid #4a6fa5; border-radius: 3px; transition: background 0.2s; position: relative; z-index: 1; }
+  .celda.barco { background: transparent; }
+  .celda.tocado, .celda.hundido, .celda.agua { z-index: 3; }
+  .barco-imagen { position: absolute; display: block; object-fit: fill; pointer-events: none; user-select: none; z-index: 5; filter: drop-shadow(0 1px 2px rgba(0,0,0,.55)); transform-origin: center center; }
   .celda.barco-hundido { background: #5a3a3a; border-color: #c0392b; }
   .celda.preview { background: #f39c12; opacity: 0.7; }
   .celda.invalid { background: #c0392b; opacity: 0.7; }
@@ -122,12 +124,12 @@
     100% { background: #3498db; transform: scale(1); box-shadow: none; }
   }
 
-  #panelBarcos { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 10px 0; max-width: 600px; margin-left: auto; margin-right: auto; }
+  #panelBarcos { display: flex; justify-content: center; gap: 8px; flex-wrap: nowrap; margin: 10px auto; width: max-content; max-width: 100%; }
   .barco-item { display: flex; gap: 2px; padding: 6px; background: #1e3a5f; border: 2px solid transparent; border-radius: 6px; cursor: pointer; }
   .barco-item:hover:not(.colocado) { border-color: #f39c12; }
   .barco-item.seleccionado { border-color: #f1c40f; background: #2c5282; }
   .barco-item.colocado { opacity: 0.3; cursor: not-allowed; }
-  .barco-celda { width: 18px; height: 18px; background: #7f8c8d; border-radius: 2px; }
+  .barco-miniatura { display: block; height: 18px; object-fit: fill; border-radius: 2px; pointer-events: none; user-select: none; }
   .controles-colocacion { margin: 10px 0; }
   #btnDeshacer { background: #7f8c8d; }
 
@@ -204,6 +206,7 @@
   #barcosRestantes { font-size: 14px; color: #bdc3c7; }
 
   #canvasParticulas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; }
+  #versionJuego { position: fixed; left: 12px; bottom: 10px; z-index: 1002; padding: 6px 11px; border: 1px solid rgba(255,255,255,0.22); border-radius: 6px; background: rgba(4,16,32,0.92); color: #ffffff; font-size: 13px; font-weight: 700; letter-spacing: 0.3px; pointer-events: none; display: block; visibility: visible; opacity: 1; }
 
   .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(3px); z-index: 1000; display: none; justify-content: center; align-items: center; opacity: 0; transition: opacity 0.3s ease; }
   .modal-overlay.visible { display: flex; opacity: 1; }
@@ -226,8 +229,8 @@
   #btnJugarMoneda { background: #27ae60; font-size: 18px; padding: 12px 24px; }
 
   @media (max-width: 900px) { 
-    .tablero { grid-template-columns: repeat(10, 26px); } 
-    .celda { width: 26px; height: 26px; } 
+    #panelBarcos { flex-wrap: wrap; width: auto; max-width: 600px; }
+    .tablero { --tam-celda: 26px; }  
     #columnaChat { width: 100%; max-width: 400px; } 
     #celdaTurno { min-width: 220px; font-size: 22px; }
     #celdaCrono { min-width: 100px; }
@@ -247,6 +250,7 @@
 <body>
 
 <button id="btnMute" title="Silenciar/Activar sonido">🔊</button>
+<div id="versionJuego">Version 7.0</div>
 <div id="marcador">🏆 Victorias: <span id="contadorVictorias">0</span></div>
 
 <div id="pantallaNombre">
@@ -436,11 +440,55 @@ const TOTAL_CASILLAS_BARCO = BARCOS.reduce((a, b) => a + b, 0);
 const TOTAL_BARCOS = BARCOS.length;
 const TIEMPO_TURNO = 45;
 
+// Una ilustración fija para cada uno de los diez barcos de la flota.
+const IMAGENES_POR_TAM = {
+  1: ['barco_1a.png', 'barco_1b.png', 'barco_1c.png', 'barco_1d.png'],
+  2: ['barco_2a.png', 'barco_2b.png', 'barco_2c.png'],
+  3: ['barco_3a.png', 'barco_3b.png'],
+  4: ['barco_4.png']
+};
+function obtenerImagenBarco(indice) {
+  const tam = BARCOS[indice];
+  const variante = BARCOS.slice(0, indice).filter(t => t === tam).length;
+  return IMAGENES_POR_TAM[tam][variante];
+}
+
+// Dibuja la imagen sobre las casillas que ocupa el barco, sin alterar la cuadrícula lógica.
+function dibujarImagenBarco(tablero, barco) {
+  if (!barco.imagen) return;
+  const estilo = getComputedStyle(tablero);
+  const tamCelda = parseFloat(estilo.getPropertyValue('--tam-celda')) || 32;
+  const separacion = parseFloat(estilo.getPropertyValue('--separacion-celda')) || 2;
+  const paso = tamCelda + separacion;
+  const ancho = barco.tam * tamCelda + (barco.tam - 1) * separacion;
+  const imagen = document.createElement('img');
+  imagen.className = 'barco-imagen';
+  imagen.src = barco.imagen;
+  imagen.alt = '';
+  imagen.setAttribute('aria-label', `Barco de ${barco.tam} casilla${barco.tam === 1 ? '' : 's'}`);
+  imagen.onerror = () => { console.error('No se pudo cargar la ilustración del barco:', barco.imagen); imagen.style.display = 'none'; };
+  imagen.draggable = false;
+  imagen.style.width = `${ancho}px`;
+  imagen.style.height = `${tamCelda}px`;
+  if (barco.horizontal) {
+    imagen.style.left = `${barco.c * paso}px`;
+    imagen.style.top = `${barco.f * paso}px`;
+  } else {
+    const centroX = barco.c * paso + tamCelda / 2;
+    const centroY = barco.f * paso + ancho / 2;
+    imagen.style.left = `${centroX - ancho / 2}px`;
+    imagen.style.top = `${centroY - tamCelda / 2}px`;
+    imagen.style.transform = 'rotate(90deg)';
+  }
+  tablero.appendChild(imagen);
+}
+
 let miNombre = ''; let rivalNombre = ''; let soyHost = false; let peer = null; let conexion = null;
 let tableroPropio = []; let barcosColocados = []; let barcoSeleccionado = 0; let orientacion = 'H';
 let yoListo = false; let rivalListo = false;
 let disparosRecibidos = []; let disparosHechos = []; let esMiTurno = false; let partidaIniciada = false; let enlaceGenerado = '';
 let barcosHundidosMios = 0; let barcosHundidosRival = 0; let barcosHundidosRivalSet = new Set(); let barcosHundidosMiosSet = new Set();
+let barcosEnemigosHundidos = [];
 let tiempoRestante = TIEMPO_TURNO; let intervaloTemporizador = null;
 
 let primeraPartidaDeSesion = true;
@@ -585,7 +633,7 @@ function ejecutarAnimacionMoneda(resultado) {
 
 document.getElementById('btnJugarMoneda').onclick = () => {
   document.getElementById('modalMoneda').classList.remove('visible');
-  iniciarPartida(quienEmpiezaSiguiente === 'host');
+  iniciarPartida(soyHost === (quienEmpiezaSiguiente === 'host'));
 };
 
 document.getElementById('btnContinuar').onclick = () => {
@@ -705,17 +753,32 @@ function renderPanelBarcos() {
     const yaColocado = barcosColocados.some(b => b.indice === i);
     if (yaColocado) item.classList.add('colocado');
     if (i === barcoSeleccionado && !yaColocado) item.classList.add('seleccionado');
-    for (let k = 0; k < tam; k++) { const c = document.createElement('div'); c.className = 'barco-celda'; item.appendChild(c); }
+    const miniatura = document.createElement('img');
+    miniatura.className = 'barco-miniatura';
+    miniatura.src = obtenerImagenBarco(i);
+    miniatura.alt = '';
+    miniatura.draggable = false;
+    miniatura.style.width = `${tam * 18 + (tam - 1) * 2}px`;
+    miniatura.onerror = () => { console.error('No se pudo cargar la miniatura del barco:', miniatura.src); miniatura.style.display = 'none'; };
+    item.appendChild(miniatura);
     if (!yaColocado) { 
       item.onclick = () => { 
         barcoSeleccionado = i; 
         Sonido.rotar(); 
         renderPanelBarcos(); 
-        document.getElementById('instruccionColocacion').textContent = `Colocando barco de ${BARCOS[i]} casillas (${orientacion === 'H' ? 'horizontal' : 'vertical'})`; 
+        document.getElementById('instruccionColocacion').textContent = BARCOS[i] === 1
+          ? 'Colocando barco de 1 casilla (sin rotación)'
+          : `Colocando barco de ${BARCOS[i]} casillas (${orientacion === 'H' ? 'horizontal' : 'vertical'})`; 
       }; 
     }
     panel.appendChild(item);
   });
+  const btnRotar = document.getElementById('btnRotar');
+  const esBarcoDeUnaCasilla = BARCOS[barcoSeleccionado] === 1;
+  btnRotar.disabled = esBarcoDeUnaCasilla;
+  btnRotar.textContent = esBarcoDeUnaCasilla
+    ? '🔄 Sin rotación'
+    : `🔄 Rotar (${orientacion === 'H' ? 'Horizontal' : 'Vertical'})`;
 }
 
 function renderTableroColocacion() {
@@ -732,6 +795,7 @@ function renderTableroColocacion() {
       div.appendChild(celda);
     }
   }
+  barcosColocados.forEach(barco => dibujarImagenBarco(div, barco));
 }
 
 function obtenerCasillas(f, c, tam, horiz) { 
@@ -771,7 +835,7 @@ function cabeBarco(f, c, tam, horiz) {
 function mostrarPreview(f, c) {
   if (barcosColocados.some(b => b.indice === barcoSeleccionado)) return;
   const tam = BARCOS[barcoSeleccionado]; 
-  const horiz = orientacion === 'H'; 
+  const horiz = tam === 1 || orientacion === 'H'; 
   const valido = cabeBarco(f, c, tam, horiz);
   const casillas = obtenerCasillas(f, c, tam, horiz); 
   const celdas = document.querySelectorAll('#tableroColocacion .celda');
@@ -797,7 +861,7 @@ function intentarColocar(f, c) {
     return; 
   }
   const tam = BARCOS[idxBarco]; 
-  const horiz = orientacion === 'H';
+  const horiz = tam === 1 || orientacion === 'H';
   if (!cabeBarco(f, c, tam, horiz)) { 
     Sonido.error(); 
     document.getElementById('estadoColocacion').textContent = '❌ No cabe aquí o toca otro barco'; 
@@ -805,7 +869,7 @@ function intentarColocar(f, c) {
   }
   const casillas = obtenerCasillas(f, c, tam, horiz);
   for (const [nf, nc] of casillas) tableroPropio[nf][nc] = 1;
-  barcosColocados.push({ indice: idxBarco, tam, horizontal: horiz, f, c });
+  barcosColocados.push({ indice: idxBarco, tam, horizontal: horiz, f, c, imagen: obtenerImagenBarco(idxBarco) });
   Sonido.colocar(); 
   document.getElementById('estadoColocacion').textContent = '✅ Barco colocado';
   const siguiente = BARCOS.findIndex((_, i) => !barcosColocados.some(b => b.indice === i));
@@ -824,13 +888,13 @@ function colocarAleatorio() {
     let intentos = 0;
     while (!colocado && intentos < 1000) { 
       intentos++; 
-      const horiz = Math.random() < 0.5; 
+      const horiz = tam === 1 ? true : Math.random() < 0.5; 
       const f = Math.floor(Math.random() * TAM); 
       const c = Math.floor(Math.random() * TAM);
       if (cabeBarco(f, c, tam, horiz)) { 
         const casillas = obtenerCasillas(f, c, tam, horiz); 
         for (const [nf, nc] of casillas) tableroPropio[nf][nc] = 1; 
-        barcosColocados.push({ indice: idx, tam, horizontal: horiz, f, c }); 
+        barcosColocados.push({ indice: idx, tam, horizontal: horiz, f, c, imagen: obtenerImagenBarco(idx) }); 
         colocado = true; 
       } 
     }
@@ -871,6 +935,7 @@ function actualizarBotonListo() {
 }
 
 document.getElementById('btnRotar').onclick = () => { 
+  if (BARCOS[barcoSeleccionado] === 1) return;
   orientacion = orientacion === 'H' ? 'V' : 'H'; 
   Sonido.rotar(); 
   document.getElementById('btnRotar').textContent = `🔄 Rotar (${orientacion === 'H' ? 'Horizontal' : 'Vertical'})`; 
@@ -895,7 +960,7 @@ function comprobarAmbosListos() {
     if (primeraPartidaDeSesion) {
       mostrarModalMoneda();
     } else {
-      iniciarPartida(quienEmpiezaSiguiente === 'host');
+      iniciarPartida(soyHost === (quienEmpiezaSiguiente === 'host'));
     }
   } 
 }
@@ -955,6 +1020,7 @@ function iniciarPartida(empiezaHost) {
   barcosHundidosRival = 0; 
   barcosHundidosRivalSet = new Set(); 
   barcosHundidosMiosSet = new Set();
+  barcosEnemigosHundidos = [];
   document.querySelectorAll('.nombreRival').forEach(e => e.textContent = rivalNombre); 
   document.querySelectorAll('.nombreYo').forEach(e => e.textContent = miNombre);
   document.getElementById('pantallaColocacion').style.display = 'none'; 
@@ -997,6 +1063,11 @@ function renderTablero(divId, tablero, esEnemigo) {
       }
       div.appendChild(celda);
     }
+  }
+  if (!esEnemigo) {
+    barcosColocados.forEach(barco => dibujarImagenBarco(div, barco));
+  } else {
+    barcosEnemigosHundidos.forEach(barco => dibujarImagenBarco(div, barco));
   }
 }
 
@@ -1165,7 +1236,7 @@ function manejarMensaje(data) {
           const casillasAdyacentes = obtenerCasillasAdyacentes(barco); 
           casillasAdyacentes.forEach(([af, ac]) => { if (disparosRecibidos[af][ac] === 0) disparosRecibidos[af][ac] = 1; });
           const casillasBarco = obtenerCasillas(barco.f, barco.c, barco.tam, barco.horizontal); 
-          conexion.send({ tipo: 'barco_hundido', tam: barco.tam, casillas: casillasBarco, adyacentes: casillasAdyacentes });
+          conexion.send({ tipo: 'barco_hundido', tam: barco.tam, imagen: barco.imagen, casillas: casillasBarco, adyacentes: casillasAdyacentes });
           setTimeout(() => animarOndaExpansiva('miTablero', casillasAdyacentes), 100);
         } else { 
           Sonido.impacto(); 
@@ -1218,6 +1289,15 @@ function manejarMensaje(data) {
   }
   else if (data.tipo === 'barco_hundido') {
     data.casillas.forEach(([f, c]) => { barcosHundidosMiosSet.add(`${f},${c}`); });
+    const primera = data.casillas[0];
+    const horizontal = data.casillas.length < 2 || data.casillas[0][0] === data.casillas[1][0];
+    barcosEnemigosHundidos.push({
+      tam: data.tam,
+      f: primera[0],
+      c: primera[1],
+      horizontal,
+      imagen: data.imagen
+    });
     if (data.adyacentes) { 
       data.adyacentes.forEach(([af, ac]) => { if (disparosHechos[af][ac] === 0) disparosHechos[af][ac] = 1; }); 
       setTimeout(() => animarOndaExpansiva('enemigoTablero', data.adyacentes), 100); 

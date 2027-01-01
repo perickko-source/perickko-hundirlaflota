@@ -261,7 +261,7 @@
 <body>
 
 <button id="btnMute" title="Silenciar/Activar sonido">🔊</button>
-<div id="versionJuego">Version 7.4</div>
+<div id="versionJuego">Version 7.5</div>
 <div id="marcador">🏆 Victorias: <span id="contadorVictorias">0</span></div>
 
 <div id="pantallaNombre">
@@ -1207,41 +1207,32 @@ document.getElementById('btnArmas').onclick = () => {
 };
 
 function generarRecorridoBurro() {
-  // El burro realiza hasta 7 rebotes, siempre en casillas aún no tocadas.
+  // Siete rebotes descendentes: cada fila es inferior a la anterior.
+  // Solo se eligen casillas que aún no han sido tocadas por el atacante.
   const recorrido = [];
-  const usadas = new Set();
-  const libres = [];
+  const filas = [];
   for (let f = 0; f < TAM; f++) {
-    for (let c = 0; c < TAM; c++) {
-      if (disparosHechos[f]?.[c] === 0) libres.push([f,c]);
-    }
+    if (Array.from({length:TAM}, (_,c) => c).some(c => disparosHechos[f][c] === 0)) filas.push(f);
   }
-
-  if (!libres.length) return recorrido;
-
-  // Elige una casilla inicial libre y después busca saltos cercanos.
-  let indice = Math.floor(Math.random() * libres.length);
-  let actual = libres.splice(indice, 1)[0];
-  while (actual && recorrido.length < 7) {
-    const [f,c] = actual;
+  // Elegimos hasta siete filas distintas y las recorremos de arriba hacia abajo.
+  for (let i = filas.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [filas[i], filas[j]] = [filas[j], filas[i]];
+  }
+  const seleccionadas = filas.slice(0, 7).sort((x,y) => x-y);
+  for (const f of seleccionadas) {
+    const columnas = [];
+    for (let c = 0; c < TAM; c++) if (disparosHechos[f][c] === 0) columnas.push(c);
+    if (!columnas.length) continue;
+    const c = columnas[Math.floor(Math.random() * columnas.length)];
     recorrido.push([f,c]);
-    usadas.add(`${f},${c}`);
-
-    const cercanas = libres.filter(([nf,nc]) =>
-      Math.abs(nf-f) <= 3 && Math.abs(nc-c) <= 3
-    );
-    const opciones = cercanas.length ? cercanas : libres;
-    if (!opciones.length) break;
-    actual = opciones[Math.floor(Math.random() * opciones.length)];
-    const pos = libres.findIndex(([nf,nc]) => nf === actual[0] && nc === actual[1]);
-    if (pos !== -1) libres.splice(pos, 1);
   }
   return recorrido;
 }
 
 function esperar(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
 
-async function animarBurroEnTablero(idTablero, recorrido) {
+async function animarBurroEnTablero(idTablero, recorrido, resultados = null) {
   const tablero = document.getElementById(idTablero);
   if (!tablero || !recorrido || !recorrido.length) return;
   tablero.classList.add('animando-arma');
@@ -1280,6 +1271,12 @@ async function animarBurroEnTablero(idTablero, recorrido) {
       target.classList.remove('onda-expansiva');
       void target.offsetWidth;
       target.classList.add('onda-expansiva');
+    }
+    // Cada aterrizaje reproduce el sonido correspondiente en ambos jugadores.
+    const resultado = resultados?.find(r => r.f === f && r.c === c);
+    if (resultado) {
+      if (resultado.tocado) Sonido.impacto();
+      else Sonido.agua();
     }
 
     // Rebote recto hacia arriba, manteniendo la imagen vertical.
@@ -1346,7 +1343,7 @@ async function procesarAtaqueBurro(recorrido) {
   }
   conexion.send({ tipo:'arma_burro_resultado', recorrido, resultados, hundidos, huboImpacto });
   // El defensor anima sobre su propio tablero y conserva el estado autoritativo de sus barcos.
-  await animarBurroEnTablero('miTablero', recorrido);
+  await animarBurroEnTablero('miTablero', recorrido, resultados);
   await reproducirBurro();
   hundidos.forEach(h => agregarMensajeChat('hundido-msg', `💥 ¡El burro ha hundido tu barco de ${h.tam} casillas!`));
   if (huboImpacto) {
@@ -1444,7 +1441,7 @@ function manejarMensaje(data) {
   else if (data.tipo === 'arma_burro_resultado') {
     ataqueEspecialPendiente = false; armaEnUso = false;
     (async () => {
-      await animarBurroEnTablero('enemigoTablero', data.recorrido);
+      await animarBurroEnTablero('enemigoTablero', data.recorrido, data.resultados);
       await reproducirBurro();
       data.resultados.forEach(r => { disparosHechos[r.f][r.c] = r.tocado ? 2 : 1; });
       aplicarHundimientosBurro(data.hundidos || [], false);

@@ -261,7 +261,7 @@
 <body>
 
 <button id="btnMute" title="Silenciar/Activar sonido">🔊</button>
-<div id="versionJuego">Version 7.3</div>
+<div id="versionJuego">Version 7.4</div>
 <div id="marcador">🏆 Victorias: <span id="contadorVictorias">0</span></div>
 
 <div id="pantallaNombre">
@@ -1207,35 +1207,34 @@ document.getElementById('btnArmas').onclick = () => {
 };
 
 function generarRecorridoBurro() {
-  // El burro realiza exactamente 7 rebotes en 7 casillas distintas.
+  // El burro realiza hasta 7 rebotes, siempre en casillas aún no tocadas.
   const recorrido = [];
   const usadas = new Set();
-  let f = Math.floor(Math.random() * TAM), c = Math.floor(Math.random() * TAM);
-
-  while (recorrido.length < 7) {
-    if (!usadas.has(`${f},${c}`)) {
-      recorrido.push([f,c]);
-      usadas.add(`${f},${c}`);
+  const libres = [];
+  for (let f = 0; f < TAM; f++) {
+    for (let c = 0; c < TAM; c++) {
+      if (disparosHechos[f]?.[c] === 0) libres.push([f,c]);
     }
+  }
 
-    // Intenta continuar con un salto aleatorio dentro del tablero.
-    let nf = f + (Math.random() < .5 ? -1 : 1) * (1 + Math.floor(Math.random() * 3));
-    let nc = c + (Math.random() < .5 ? -1 : 1) * (1 + Math.floor(Math.random() * 3));
-    nf = Math.max(0, Math.min(TAM - 1, nf));
-    nc = Math.max(0, Math.min(TAM - 1, nc));
+  if (!libres.length) return recorrido;
 
-    // Si cae en una casilla repetida, busca otra libre para garantizar los 7 rebotes.
-    if (usadas.has(`${nf},${nc}`)) {
-      const libres = [];
-      for (let ff = 0; ff < TAM; ff++) {
-        for (let cc = 0; cc < TAM; cc++) {
-          if (!usadas.has(`${ff},${cc}`)) libres.push([ff,cc]);
-        }
-      }
-      const siguiente = libres[Math.floor(Math.random() * libres.length)];
-      [nf,nc] = siguiente;
-    }
-    f = nf; c = nc;
+  // Elige una casilla inicial libre y después busca saltos cercanos.
+  let indice = Math.floor(Math.random() * libres.length);
+  let actual = libres.splice(indice, 1)[0];
+  while (actual && recorrido.length < 7) {
+    const [f,c] = actual;
+    recorrido.push([f,c]);
+    usadas.add(`${f},${c}`);
+
+    const cercanas = libres.filter(([nf,nc]) =>
+      Math.abs(nf-f) <= 3 && Math.abs(nc-c) <= 3
+    );
+    const opciones = cercanas.length ? cercanas : libres;
+    if (!opciones.length) break;
+    actual = opciones[Math.floor(Math.random() * opciones.length)];
+    const pos = libres.findIndex(([nf,nc]) => nf === actual[0] && nc === actual[1]);
+    if (pos !== -1) libres.splice(pos, 1);
   }
   return recorrido;
 }

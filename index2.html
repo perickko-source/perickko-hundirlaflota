@@ -129,7 +129,7 @@
   .barco-item:hover:not(.colocado) { border-color: #f39c12; }
   .barco-item.seleccionado { border-color: #f1c40f; background: #2c5282; }
   .barco-item.colocado { opacity: 0.3; cursor: not-allowed; }
-  .barco-celda { width: 18px; height: 18px; background: #7f8c8d; border-radius: 2px; }
+  .barco-miniatura { display: block; height: 18px; object-fit: fill; border-radius: 2px; pointer-events: none; user-select: none; }
   .controles-colocacion { margin: 10px 0; }
   #btnDeshacer { background: #7f8c8d; }
 
@@ -750,7 +750,14 @@ function renderPanelBarcos() {
     const yaColocado = barcosColocados.some(b => b.indice === i);
     if (yaColocado) item.classList.add('colocado');
     if (i === barcoSeleccionado && !yaColocado) item.classList.add('seleccionado');
-    for (let k = 0; k < tam; k++) { const c = document.createElement('div'); c.className = 'barco-celda'; item.appendChild(c); }
+    const miniatura = document.createElement('img');
+    miniatura.className = 'barco-miniatura';
+    miniatura.src = obtenerImagenBarco(i);
+    miniatura.alt = '';
+    miniatura.draggable = false;
+    miniatura.style.width = `${tam * 18 + (tam - 1) * 2}px`;
+    miniatura.onerror = () => { console.error('No se pudo cargar la miniatura del barco:', miniatura.src); miniatura.style.display = 'none'; };
+    item.appendChild(miniatura);
     if (!yaColocado) { 
       item.onclick = () => { 
         barcoSeleccionado = i; 

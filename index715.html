@@ -266,7 +266,7 @@
 <body>
 
 <button id="btnMute" title="Silenciar/Activar sonido">🔊</button>
-<div id="versionJuego">Version 7.16</div>
+<div id="versionJuego">Version 7.17</div>
 <div id="marcador">🏆 Victorias: <span id="contadorVictorias">0</span></div>
 
 <div id="pantallaNombre">
@@ -1751,7 +1751,6 @@ function manejarMensaje(data) {
     ataqueEspecialPendiente = false; armaEnUso = false;
     (async () => {
       await animarOvejaEnTablero('enemigoTablero', data.recorrido, data.resultados);
-      await reproducirOveja();
       data.resultados.forEach(r => { disparosHechos[r.f][r.c] = r.tocado ? 2 : 1; });
       aplicarHundimientosBurro(data.hundidos || [], false);
       if (data.huboImpacto) { esMiTurno = true; iniciarTemporizador(); document.getElementById('log').textContent = '🐑 ¡La oveja ha acertado! Sigues tirando.'; }
@@ -1763,7 +1762,6 @@ function manejarMensaje(data) {
     ataqueEspecialPendiente = false; armaEnUso = false;
     (async () => {
       await animarBurroEnTablero('enemigoTablero', data.recorrido, data.resultados);
-      await reproducirBurro();
       data.resultados.forEach(r => { disparosHechos[r.f][r.c] = r.tocado ? 2 : 1; });
       aplicarHundimientosBurro(data.hundidos || [], false);
       if (data.huboImpacto) {

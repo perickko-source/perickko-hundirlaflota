@@ -571,6 +571,7 @@ const audioBurro = new Audio('burro.mp3');
 audioBurro.preload = 'auto';
 const audioOveja = new Audio('oveja.mp3');
 audioOveja.preload = 'auto';
+let ultimaReproduccionOveja = 0;
 
 let tiempoRestante = TIEMPO_TURNO; let intervaloTemporizador = null;
 
@@ -1512,7 +1513,11 @@ async function animarOvejaEnTablero(idTablero, recorrido, resultados = null) {
 }
 
 async function reproducirOveja() {
-  try { audioOveja.pause(); audioOveja.currentTime = 0; await audioOveja.play(); }
+  // Evita que dos eventos casi simultáneos reinicien el mismo audio y parezca que suena dos veces.
+  const ahora = Date.now();
+  if (ahora - ultimaReproduccionOveja < 6500) return;
+  ultimaReproduccionOveja = ahora;
+  try { await audioOveja.play(); }
   catch (e) { console.warn('No se pudo reproducir oveja.mp3:', e); }
 }
 

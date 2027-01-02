@@ -266,7 +266,7 @@
 <body>
 
 <button id="btnMute" title="Silenciar/Activar sonido">🔊</button>
-<div id="versionJuego">Version 7.15</div>
+<div id="versionJuego">Version 7.16</div>
 <div id="marcador">🏆 Victorias: <span id="contadorVictorias">0</span></div>
 
 <div id="pantallaNombre">
@@ -857,6 +857,9 @@ function configurarConexion() {
 }
 
 function irAPantallaColocacion() {
+  document.querySelectorAll('.tablero').forEach(tablero => {
+    tablero.style.gridTemplateColumns = `repeat(${TAM}, var(--tam-celda))`;
+  });
   document.getElementById('pantallaSala').style.display = 'none'; 
   document.getElementById('pantallaColocacion').style.display = 'block';
   document.getElementById('modalOverlay').classList.remove('visible'); 
@@ -919,7 +922,8 @@ function renderPanelBarcos() {
 }
 
 function renderTableroColocacion() {
-  const div = document.getElementById('tableroColocacion'); 
+  const div = document.getElementById('tableroColocacion');
+  div.style.gridTemplateColumns = `repeat(${TAM}, var(--tam-celda))`;
   div.innerHTML = '';
   for (let f = 0; f < TAM; f++) {
     for (let c = 0; c < TAM; c++) {
@@ -1149,6 +1153,9 @@ function animarOndaExpansiva(divId, casillasAdyacentes) {
 }
 
 function iniciarPartida(empiezaHost) {
+  document.querySelectorAll('.tablero').forEach(tablero => {
+    tablero.style.gridTemplateColumns = `repeat(${TAM}, var(--tam-celda))`;
+  });
   disparosRecibidos = crearTableroVacio(); 
   disparosHechos = crearTableroVacio(); 
   esMiTurno = empiezaHost; 
@@ -1176,7 +1183,8 @@ function iniciarPartida(empiezaHost) {
 function crearTableroVacio() { return Array.from({length: TAM}, () => Array(TAM).fill(0)); }
 
 function renderTablero(divId, tablero, esEnemigo) {
-  const div = document.getElementById(divId); 
+  const div = document.getElementById(divId);
+  div.style.gridTemplateColumns = `repeat(${TAM}, var(--tam-celda))`;
   div.innerHTML = '';
   for (let f = 0; f < TAM; f++) {
     for (let c = 0; c < TAM; c++) {

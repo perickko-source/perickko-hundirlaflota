@@ -94,7 +94,7 @@
   .hundidos-numero { font-size: 28px; font-weight: bold; color: #f1c40f; }
   .hundidos-total { font-size: 14px; opacity: 0.7; }
 
-  #pantallaSala { max-width: 500px; margin: 60px auto; padding: 30px; background: rgba(0,0,0,0.25); border-radius: 12px; }
+  #pantallaSala { max-width: 900px; margin: 60px auto; padding: 30px; background: rgba(0,0,0,0.25); border-radius: 12px; }
   #pantallaSala h1 { font-size: 32px; margin-bottom: 30px; }
   #btnCrear { font-size: 20px; padding: 16px 32px; width: 100%; margin: 10px 0; }
   #zonaEnlace { margin-top: 20px; padding: 15px; background: rgba(0,0,0,0.3); border-radius: 8px; display: none; }
@@ -103,6 +103,8 @@
   #btnCopiar { background: #27ae60; font-size: 16px; }
   #btnCopiar.copiado { background: #2ecc71; }
   #estadoMenu { color: #bdc3c7; font-style: italic; margin-top: 10px; }
+  #zonaModalidad label { font-weight: bold; color: #f1c40f; }
+  #zonaModalidad select { max-width: 100%; }
 
   .tablero { --tam-celda: 32px; --separacion-celda: 2px; display: grid; grid-template-columns: repeat(10, var(--tam-celda)); gap: var(--separacion-celda); margin: 10px auto; width: fit-content; position: relative; }
   .celda { width: var(--tam-celda); height: var(--tam-celda); background: #1e3a5f; border: 1px solid #4a6fa5; border-radius: 3px; transition: background 0.2s; position: relative; z-index: 1; }
@@ -202,6 +204,24 @@
   }
   #btnEmojis:hover:not(:disabled) { background: #4a6fa5; }
 
+
+  #panelArmas { display:none; margin:12px auto; padding:10px; max-width:520px; background:rgba(0,0,0,.28); border:1px solid rgba(241,196,15,.45); border-radius:10px; }
+  #panelArmas.visible { display:block; }
+  #listaArmas { display:flex; flex-direction:row; justify-content:center; align-items:center; gap:10px; flex-wrap:nowrap; overflow-x:auto; }
+  #btnArmas { background:#8e44ad; border:2px solid #d7bde2; }
+  #btnArmas.disponible { animation:armaPulso 1s infinite alternate; box-shadow:0 0 14px #f1c40f; }
+  @keyframes armaPulso { from { transform:scale(1); } to { transform:scale(1.06); } }
+  .arma-item { display:flex; flex:0 0 78px; width:78px; height:78px; align-items:center; justify-content:center; background:#34495e; border:2px solid #f1c40f; border-radius:8px; padding:7px; cursor:pointer; }
+  .arma-item img { display:block; width:60px; height:60px; object-fit:contain; }
+  .oveja-voladora { position:absolute; width:70px; height:70px; object-fit:contain; z-index:30; pointer-events:none; filter:drop-shadow(0 5px 5px rgba(0,0,0,.65)); transition:left .32s ease-in-out, top .16s ease-out, transform .15s ease; }
+  .bolita-oveja { position:absolute; width:11px; height:11px; border-radius:50%; background:radial-gradient(circle at 30% 25%, #fff 0%, #9b6b3d 25%, #4b2b18 75%); border:1px solid #2b160b; z-index:35; pointer-events:none; box-shadow:0 2px 3px #0008; }
+  .burro-volador { position:absolute; width:76px; height:76px; object-fit:contain; z-index:30; pointer-events:none; filter:drop-shadow(0 5px 5px rgba(0,0,0,.65)); transition:left .22s ease-in, top .22s ease-in, transform .22s ease-in; }
+
+  .bomba-animada { position:absolute; width:64px; height:64px; z-index:40; pointer-events:none; background-image:url('bomba.png'); background-repeat:no-repeat; background-size:600% 700%; }
+  .bomba-centro-preview { outline:3px solid #f1c40f !important; box-shadow:inset 0 0 0 999px rgba(241,196,15,.22); }
+  .bomba-zona-preview { background:#a855f7 !important; box-shadow:inset 0 0 0 999px rgba(168,85,247,.35); outline:1px solid #e9d5ff; }
+  .tablero.animando-arma { overflow:visible; }
+
   #log { font-size: 18px; min-height: 24px; color: #f1c40f; }
   #barcosRestantes { font-size: 14px; color: #bdc3c7; }
 
@@ -250,7 +270,7 @@
 <body>
 
 <button id="btnMute" title="Silenciar/Activar sonido">🔊</button>
-<div id="versionJuego">Version 7.0</div>
+<div id="versionJuego">Version 8.2</div>
 <div id="marcador">🏆 Victorias: <span id="contadorVictorias">0</span></div>
 
 <div id="pantallaNombre">
@@ -269,6 +289,35 @@
     <button id="btnCopiar">📋 Copiar enlace</button>
     <p id="estadoMenu"></p>
   </div>
+  <div id="zonaModalidad" style="display:none; margin-top:18px; padding:16px; background:rgba(0,0,0,.28); border-radius:10px;">
+    <h3>⚓ Elige la modalidad de juego</h3>
+    <p id="estadoModalidad">Esperando al rival...</p>
+    <div id="controlesModalidad" style="display:none;">
+      <label for="selectModalidad">Modalidad</label><br>
+      <select id="selectModalidad" style="margin:8px; padding:10px; border-radius:6px;">
+        <option value="clasica">Batalla clásica</option>
+        <option value="especial">Batalla con armas especiales</option>
+      </select><br>
+      <button id="btnProponerModalidad">Proponer modalidad</button>
+    </div>
+    <div id="respuestaModalidad" style="display:none;">
+      <p id="textoPropuesta"></p>
+      <button id="btnAceptarModalidad" style="background:#27ae60;">Aceptar</button>
+      <button id="btnRechazarModalidad" style="background:#7f8c8d;">Rechazar</button>
+    </div>
+  </div>
+  <div id="controlesTamanoSala" style="display:none; margin-top:18px; padding:16px; background:rgba(0,0,0,.28); border-radius:10px;">
+    <h3>📐 Elige el tamaño del tablero</h3>
+    <label for="selectTamanoSala">Tamaño del tablero</label><br>
+    <select id="selectTamanoSala" style="margin:8px; padding:10px; border-radius:6px;">
+      <option value="12">12 × 12 (144 casillas)</option>
+      <option value="13">13 × 13 (169 casillas)</option>
+      <option value="14">14 × 14 (196 casillas)</option>
+    </select>
+    <button id="btnProponerTamano">Proponer tamaño</button>
+    <p id="estadoTamanoSala"></p>
+  </div>
+  <div id="chatSalaContenedor" style="display:none; margin-top:20px;"></div>
 </div>
 
 <div id="pantallaColocacion" style="display:none;">
@@ -306,6 +355,10 @@
         <span class="hundidos-total">/ <span id="totalBarcos2">10</span></span>
       </div>
     </div>
+  </div>
+  <div id="zonaArmas">
+    <button id="btnArmas" disabled>🐴 ARMAS ESPECIALES (0)</button>
+    <div id="panelArmas"><div id="listaArmas"></div></div>
   </div>
   <div id="zonaJuego">
     <div id="columnaTableros">
@@ -398,7 +451,7 @@ function obtenerPosicionCelda(divId, f, c) {
 
 const Sonido = (() => {
   let ctx = null; let muted = false; let audioDesbloqueado = false;
-  const mp3 = { agua: new Audio('agua.mp3'), disparo: new Audio('disparo.mp3'), hundido: new Audio('hundido.mp3'), impacto: new Audio('impacto.mp3') };
+  const mp3 = { agua: new Audio('agua.mp3'), disparo: new Audio('disparo.mp3'), hundido: new Audio('hundido.mp3'), impacto: new Audio('impacto.mp3'), bomba: new Audio('bomba.mp3') };
   Object.values(mp3).forEach(a => { a.preload = 'auto'; a.volume = 1.0; });
   const mp3Disponibles = {};
   Object.entries(mp3).forEach(([nombre, audio]) => {
@@ -406,7 +459,29 @@ const Sonido = (() => {
     audio.addEventListener('error', () => { console.warn(`⚠️ No se pudo cargar ${nombre}.mp3`); mp3Disponibles[nombre] = false; });
   });
   function init() { if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {} } if (ctx && ctx.state === 'suspended') ctx.resume(); }
-  function desbloquearAudio() { if (!audioDesbloqueado) { init(); Object.values(mp3).forEach(a => { a.play().then(() => a.pause()).catch(() => {}); }); audioDesbloqueado = true; } }
+  function desbloquearAudio() {
+    if (!audioDesbloqueado) {
+      init();
+      // Desbloquea los elementos de audio sin reproducir sus sonidos audibles.
+      Object.values(mp3).forEach(a => {
+        const estabaSilenciado = a.muted;
+        a.muted = true;
+        const intento = a.play();
+        if (intento && typeof intento.then === 'function') {
+          intento.then(() => {
+            a.pause();
+            a.currentTime = 0;
+            a.muted = estabaSilenciado;
+          }).catch(() => { a.muted = estabaSilenciado; });
+        } else {
+          a.pause();
+          a.currentTime = 0;
+          a.muted = estabaSilenciado;
+        }
+      });
+      audioDesbloqueado = true;
+    }
+  }
   function tono(freq, duracion, tipo = 'sine', volumen = 0.3, delay = 0) {
     if (muted || !ctx) return; const t = ctx.currentTime + delay; const osc = ctx.createOscillator(); const gain = ctx.createGain();
     osc.type = tipo; osc.frequency.setValueAtTime(freq, t); gain.gain.setValueAtTime(0, t);
@@ -418,6 +493,7 @@ const Sonido = (() => {
     init, desbloquearAudio, toggleMute() { muted = !muted; return muted; },
     disparo() { desbloquearAudio(); playMP3('disparo'); }, agua() { desbloquearAudio(); playMP3('agua'); },
     impacto() { desbloquearAudio(); playMP3('impacto'); }, hundido() { desbloquearAudio(); playMP3('hundido'); },
+    bomba() { desbloquearAudio(); playMP3('bomba'); },
     colocar() { init(); tono(880, 0.1, 'square', 0.2); tono(1320, 0.1, 'square', 0.15, 0.05); },
     rotar() { init(); tono(600, 0.06, 'triangle', 0.2); tono(800, 0.06, 'triangle', 0.2, 0.07); },
     error() { init(); tono(150, 0.2, 'sawtooth', 0.2); },
@@ -434,7 +510,7 @@ const Sonido = (() => {
   };
 })();
 
-const TAM = 10;
+let TAM = 10;
 const BARCOS = [4, 3, 3, 2, 2, 2, 1, 1, 1, 1];
 const TOTAL_CASILLAS_BARCO = BARCOS.reduce((a, b) => a + b, 0);
 const TOTAL_BARCOS = BARCOS.length;
@@ -484,11 +560,25 @@ function dibujarImagenBarco(tablero, barco) {
 }
 
 let miNombre = ''; let rivalNombre = ''; let soyHost = false; let peer = null; let conexion = null;
+let rivalConectado = false;
+let modalidadPartida = 'clasica';
+let tamanoTableroElegido = 10;
+let propuestaModalidadPendiente = null;
 let tableroPropio = []; let barcosColocados = []; let barcoSeleccionado = 0; let orientacion = 'H';
 let yoListo = false; let rivalListo = false;
 let disparosRecibidos = []; let disparosHechos = []; let esMiTurno = false; let partidaIniciada = false; let enlaceGenerado = '';
 let barcosHundidosMios = 0; let barcosHundidosRival = 0; let barcosHundidosRivalSet = new Set(); let barcosHundidosMiosSet = new Set();
 let barcosEnemigosHundidos = [];
+let armasEspeciales = [];
+let armaEnUso = false;
+let ataqueEspecialPendiente = false;
+let colocandoBomba = false;
+const audioBurro = new Audio('burro.mp3');
+audioBurro.preload = 'auto';
+const audioOveja = new Audio('oveja.mp3');
+audioOveja.preload = 'auto';
+let ultimaReproduccionOveja = 0;
+
 let tiempoRestante = TIEMPO_TURNO; let intervaloTemporizador = null;
 
 let primeraPartidaDeSesion = true;
@@ -648,7 +738,9 @@ document.getElementById('btnContinuar').onclick = () => {
   const params = new URLSearchParams(location.search); 
   const salaId = params.get('sala');
   if (salaId) { 
-    document.getElementById('pantallaSala').style.display = 'none'; 
+    document.getElementById('pantallaSala').style.display = 'block'; 
+    document.getElementById('btnCrear').style.display = 'none';
+    document.getElementById('zonaEnlace').style.display = 'none';
     Sonido.conexion(); 
     iniciarInvitado(salaId); 
   } else { 
@@ -657,6 +749,54 @@ document.getElementById('btnContinuar').onclick = () => {
 };
 
 document.getElementById('btnCrear').onclick = iniciarHost;
+
+document.getElementById('btnProponerModalidad').onclick = () => {
+  if (!soyHost || !conexion || !rivalConectado) return;
+  const modalidad = document.getElementById('selectModalidad').value;
+  propuestaModalidadPendiente = { modalidad, tamano: 10 };
+  conexion.send({ tipo: 'proponer_modalidad', modalidad });
+  document.getElementById('estadoModalidad').textContent = '⏳ Esperando respuesta del invitado...';
+  document.getElementById('controlesModalidad').style.display = 'none';
+};
+document.getElementById('btnProponerTamano').onclick = () => {
+  if (!soyHost || !conexion || !rivalConectado) return;
+  const tamano = Number(document.getElementById('selectTamanoSala').value);
+  propuestaModalidadPendiente = { modalidad: 'especial', tamano };
+  conexion.send({ tipo: 'proponer_tamano', tamano });
+  document.getElementById('estadoTamanoSala').textContent = '⏳ Esperando respuesta del invitado...';
+  document.getElementById('controlesTamanoSala').style.display = 'none';
+};
+document.getElementById('btnAceptarModalidad').onclick = () => {
+  if (!conexion || !propuestaModalidadPendiente) return;
+  const config = { ...propuestaModalidadPendiente };
+  const esPropuestaTamano = config.modalidad === 'especial' && config.tamano !== 10;
+  conexion.send({ tipo: esPropuestaTamano ? 'aceptar_tamano' : 'aceptar_modalidad' });
+  document.getElementById('respuestaModalidad').style.display = 'none';
+  propuestaModalidadPendiente = null;
+  if (config.modalidad === 'clasica') aplicarModalidadAceptada(config);
+  else if (esPropuestaTamano) aplicarModalidadAceptada(config);
+  else document.getElementById('estadoModalidad').textContent = 'Has aceptado la modalidad especial. Esperando el tamaño del tablero...';
+};
+document.getElementById('btnRechazarModalidad').onclick = () => {
+  if (!conexion || !propuestaModalidadPendiente) return;
+  const eraTamano = propuestaModalidadPendiente.modalidad === 'especial' && propuestaModalidadPendiente.tamano !== 10;
+  conexion.send({ tipo: eraTamano ? 'rechazar_tamano' : 'rechazar_modalidad' });
+  propuestaModalidadPendiente = null;
+  document.getElementById('respuestaModalidad').style.display = 'none';
+  document.getElementById('estadoModalidad').textContent = 'Has rechazado la propuesta. Habladlo por el chat.';
+};
+function aplicarModalidadAceptada(config) {
+  modalidadPartida = config.modalidad;
+  tamanoTableroElegido = config.modalidad === 'especial' ? Number(config.tamano) : 10;
+  TAM = tamanoTableroElegido;
+  document.querySelectorAll('.tablero').forEach(tablero => {
+    tablero.style.gridTemplateColumns = `repeat(${TAM}, var(--tam-celda))`;
+  });
+  propuestaModalidadPendiente = null;
+  document.getElementById('zonaModalidad').style.display = 'none';
+  document.getElementById('controlesTamanoSala').style.display = 'none';
+  irAPantallaColocacion();
+}
 
 document.getElementById('btnCopiar').onclick = async () => {
   try { 
@@ -678,6 +818,7 @@ document.getElementById('btnCopiar').onclick = async () => {
 };
 
 function iniciarHost() {
+  rivalConectado = false; propuestaModalidadPendiente = null;
   Sonido.conexion(); 
   document.getElementById('btnCrear').disabled = true; 
   document.getElementById('estadoMenu').textContent = 'Conectando...'; 
@@ -703,7 +844,10 @@ function configurarConexion() {
   conexion.on('open', () => { 
     Sonido.conexion(); 
     conexion.send({ tipo: 'hola', nombre: miNombre }); 
-    irAPantallaColocacion(); 
+    document.getElementById('pantallaSala').style.display = 'block';
+    const chat = document.getElementById('columnaChat');
+    document.getElementById('chatSalaContenedor').appendChild(chat);
+    document.getElementById('chatSalaContenedor').style.display = 'block';
   });
   conexion.on('data', manejarMensaje);
   conexion.on('close', () => { 
@@ -720,6 +864,10 @@ function configurarConexion() {
 }
 
 function irAPantallaColocacion() {
+  colocandoBomba=false; indiceBombaSeleccionada=-1;
+  document.querySelectorAll('.tablero').forEach(tablero => {
+    tablero.style.gridTemplateColumns = `repeat(${TAM}, var(--tam-celda))`;
+  });
   document.getElementById('pantallaSala').style.display = 'none'; 
   document.getElementById('pantallaColocacion').style.display = 'block';
   document.getElementById('modalOverlay').classList.remove('visible'); 
@@ -782,7 +930,8 @@ function renderPanelBarcos() {
 }
 
 function renderTableroColocacion() {
-  const div = document.getElementById('tableroColocacion'); 
+  const div = document.getElementById('tableroColocacion');
+  div.style.gridTemplateColumns = `repeat(${TAM}, var(--tam-celda))`;
   div.innerHTML = '';
   for (let f = 0; f < TAM; f++) {
     for (let c = 0; c < TAM; c++) {
@@ -1012,6 +1161,9 @@ function animarOndaExpansiva(divId, casillasAdyacentes) {
 }
 
 function iniciarPartida(empiezaHost) {
+  document.querySelectorAll('.tablero').forEach(tablero => {
+    tablero.style.gridTemplateColumns = `repeat(${TAM}, var(--tam-celda))`;
+  });
   disparosRecibidos = crearTableroVacio(); 
   disparosHechos = crearTableroVacio(); 
   esMiTurno = empiezaHost; 
@@ -1021,10 +1173,12 @@ function iniciarPartida(empiezaHost) {
   barcosHundidosRivalSet = new Set(); 
   barcosHundidosMiosSet = new Set();
   barcosEnemigosHundidos = [];
+  armasEspeciales = []; armaEnUso = false; ataqueEspecialPendiente = false; actualizarPanelArmas();
   document.querySelectorAll('.nombreRival').forEach(e => e.textContent = rivalNombre); 
   document.querySelectorAll('.nombreYo').forEach(e => e.textContent = miNombre);
   document.getElementById('pantallaColocacion').style.display = 'none'; 
   document.getElementById('pantallaJuego').style.display = 'block';
+  document.getElementById('zonaJuego').appendChild(document.getElementById('columnaChat'));
   document.getElementById('panelHundidos').classList.add('visible'); 
   actualizarPanelHundidos();
   Sonido.inicio(); 
@@ -1037,7 +1191,8 @@ function iniciarPartida(empiezaHost) {
 function crearTableroVacio() { return Array.from({length: TAM}, () => Array(TAM).fill(0)); }
 
 function renderTablero(divId, tablero, esEnemigo) {
-  const div = document.getElementById(divId); 
+  const div = document.getElementById(divId);
+  div.style.gridTemplateColumns = `repeat(${TAM}, var(--tam-celda))`;
   div.innerHTML = '';
   for (let f = 0; f < TAM; f++) {
     for (let c = 0; c < TAM; c++) {
@@ -1056,9 +1211,26 @@ function renderTablero(divId, tablero, esEnemigo) {
           if (barcosHundidosMiosSet.has(`${f},${c}`)) celda.classList.add('hundido'); 
           else celda.classList.add('tocado'); 
         }
-        if (valor === 0 && esMiTurno && partidaIniciada) { 
-          celda.classList.add('disparar'); 
-          celda.onclick = () => disparar(f, c); 
+        if (colocandoBomba && esMiTurno && partidaIniciada) {
+          celda.classList.add('disparar');
+          celda.onclick = () => lanzarBomba(f,c);
+          celda.onmouseenter = () => {
+            window.__bombaPreviewF=f; window.__bombaPreviewC=c;
+            const celdas=div.querySelectorAll('.celda');
+            celdas.forEach((item,idx)=>{
+              const rf=Math.floor(idx/TAM), rc=idx%TAM;
+              item.classList.toggle('bomba-zona-preview',Math.abs(rf-f)<=1&&Math.abs(rc-c)<=1);
+              item.classList.toggle('bomba-centro-preview',rf===f&&rc===c);
+            });
+          };
+          celda.onmouseleave = () => {
+            div.querySelectorAll('.celda').forEach(item=>item.classList.remove('bomba-zona-preview','bomba-centro-preview'));
+          };
+          if (Number.isInteger(window.__bombaPreviewF) && Math.abs(f-window.__bombaPreviewF)<=1 && Math.abs(c-window.__bombaPreviewC)<=1) celda.classList.add('bomba-zona-preview');
+          if (f===window.__bombaPreviewF && c===window.__bombaPreviewC) celda.classList.add('bomba-centro-preview');
+        } else if (valor === 0 && esMiTurno && partidaIniciada) {
+          celda.classList.add('disparar');
+          celda.onclick = () => disparar(f, c);
         }
       }
       div.appendChild(celda);
@@ -1075,7 +1247,7 @@ function actualizarVista() {
   renderTablero('miTablero', tableroPropio, false); 
   renderTablero('enemigoTablero', disparosHechos, true); 
   document.getElementById('celdaTurno').textContent = esMiTurno ? `🎯 Turno de ${miNombre}` : `⏳ Turno de ${rivalNombre}`; 
-  actualizarPanelHundidos(); 
+  actualizarPanelHundidos(); actualizarPanelArmas(); 
 }
 
 function contarTocados(tablero) { 
@@ -1157,6 +1329,433 @@ document.getElementById('btnModalRechazar').onclick = () => {
   document.getElementById('modalOverlay').classList.remove('visible'); 
 };
 
+
+function actualizarPanelArmas() {
+  const btn = document.getElementById('btnArmas');
+  const panel = document.getElementById('panelArmas');
+  const lista = document.getElementById('listaArmas');
+  if (!btn || !panel || !lista) return;
+  btn.style.display = modalidadPartida === 'especial' ? '' : 'none';
+  panel.classList.remove('visible');
+  btn.textContent = `⚔️ ARMAS ESPECIALES (${armasEspeciales.length})`;
+  btn.disabled = modalidadPartida !== 'especial' || !partidaIniciada || !esMiTurno || armasEspeciales.length === 0 || armaEnUso || ataqueEspecialPendiente;
+  btn.classList.toggle('disponible', armasEspeciales.length > 0 && esMiTurno);
+  lista.innerHTML = '';
+  armasEspeciales.forEach((arma, indice) => {
+    const item = document.createElement('button');
+    item.className = 'arma-item';
+    const img = document.createElement('img');
+    const esOveja = arma === 'oveja';
+    const esBomba = arma === 'bomba';
+    img.src = esOveja ? 'oveja.png' : (esBomba ? 'bombaicono.png' : 'burro.png');
+    img.alt = esOveja ? 'Oveja negra' : (esBomba ? 'Bomba 3 por 3' : 'Burro');
+    item.title = esOveja ? 'Usar oveja negra' : (esBomba ? 'Colocar bomba (zona 3×3)' : 'Usar burro');
+    item.setAttribute('aria-label', item.title);
+    item.append(img);
+    item.onclick = () => esOveja ? usarOveja(indice) : (esBomba ? seleccionarBomba(indice) : usarBurro(indice));
+    lista.appendChild(item);
+  });
+}
+document.getElementById('btnArmas').onclick = () => {
+  if (!esMiTurno || !armasEspeciales.length || armaEnUso) return;
+  document.getElementById('panelArmas').classList.toggle('visible');
+};
+
+
+function seleccionarBomba(indice) {
+  if (!esMiTurno || !partidaIniciada || !conexion || armaEnUso || ataqueEspecialPendiente) return;
+  if (armasEspeciales[indice] !== 'bomba') return;
+  colocandoBomba = true;
+  indiceBombaSeleccionada = indice;
+  document.getElementById('panelArmas').classList.remove('visible');
+  document.getElementById('log').textContent = '💣 Elige el centro de la explosión en el tablero enemigo.';
+  actualizarVista();
+}
+let indiceBombaSeleccionada = -1;
+
+function cancelarColocacionBomba() {
+  colocandoBomba = false;
+  indiceBombaSeleccionada = -1;
+  actualizarVista();
+}
+
+function lanzarBomba(f, c) {
+  if (!colocandoBomba || indiceBombaSeleccionada < 0 || !esMiTurno || !conexion) return;
+  if (armasEspeciales[indiceBombaSeleccionada] !== 'bomba') return;
+  armasEspeciales.splice(indiceBombaSeleccionada, 1);
+  colocandoBomba = false; indiceBombaSeleccionada = -1;
+  armaEnUso = true; ataqueEspecialPendiente = true;
+  detenerTemporizador(); esMiTurno = false;
+  const casillas = [];
+  for (let df=-1; df<=1; df++) for (let dc=-1; dc<=1; dc++) {
+    const nf=f+df, nc=c+dc;
+    if (nf>=0 && nf<TAM && nc>=0 && nc<TAM) casillas.push([nf,nc]);
+  }
+  conexion.send({tipo:'arma_bomba', f, c, casillas});
+  animarBombaEnTablero('enemigoTablero', f, c);
+  actualizarPanelArmas(); actualizarVista();
+  document.getElementById('log').textContent = '💣 ¡Bomba lanzada! Esperando la explosión...';
+}
+
+async function animarBombaEnTablero(idTablero, f, c) {
+  Sonido.bomba();
+  const tablero=document.getElementById(idTablero); if(!tablero) return;
+  tablero.classList.add('animando-arma');
+  const celdaObjetivo=tablero.children[f*TAM+c];
+  if(!celdaObjetivo) return;
+  const el=document.createElement('div'); el.className='bomba-animada';
+  const rect=celdaObjetivo.getBoundingClientRect();
+  const rectTablero=tablero.getBoundingClientRect();
+  el.style.width=rect.width+'px'; el.style.height=rect.height+'px';
+  el.style.left=(rect.left-rectTablero.left+tablero.scrollLeft)+'px';
+  el.style.top=(rect.top-rectTablero.top+tablero.scrollTop)+'px';
+  tablero.appendChild(el);
+  for(let i=0;i<42;i++){
+    const col=i%6, row=Math.floor(i/6);
+    el.style.backgroundPosition=`${col*20}% ${row*(100/6)}%`;
+    await esperar(50);
+  }
+  el.remove(); tablero.classList.remove('animando-arma');
+}
+
+async function procesarAtaqueBomba(data) {
+  const resultados=[], hundidos=[], afectadas=[];
+  let huboImpacto=false;
+  for(const [f,c] of data.casillas || []) {
+    if(f<0||f>=TAM||c<0||c>=TAM||disparosRecibidos[f][c]!==0) continue;
+    const tocado=tableroPropio[f][c]===1;
+    disparosRecibidos[f][c]=tocado?2:1;
+    if(tocado) huboImpacto=true;
+    resultados.push({f,c,tocado}); afectadas.push([f,c]);
+  }
+  const revisados=new Set();
+  for(const {f,c,tocado} of resultados) {
+    if(!tocado) continue;
+    const barco=buscarBarcoEn(f,c,barcosColocados);
+    if(!barco||revisados.has(barco.indice)||barcosHundidosRivalSet.has(barco.indice)) continue;
+    revisados.add(barco.indice);
+    if(estaBarcoCompletamenteHundido(barco,disparosRecibidos)) {
+      barcosHundidosRivalSet.add(barco.indice); barcosHundidosRival++;
+      const casillas=obtenerCasillas(barco.f,barco.c,barco.tam,barco.horizontal);
+      const adyacentes=obtenerCasillasAdyacentes(barco);
+      adyacentes.forEach(([af,ac])=>{if(disparosRecibidos[af][ac]===0)disparosRecibidos[af][ac]=1;});
+      hundidos.push({tam:barco.tam,imagen:barco.imagen,casillas,adyacentes});
+      if(modalidadPartida==='especial'&&barco.imagen==='barco_1a.png') conexion.send({tipo:'arma_desbloqueada',barco:barco.indice});
+      if(modalidadPartida==='especial'&&barco.imagen==='barco_1b.png') conexion.send({tipo:'oveja_desbloqueada',barco:barco.indice});
+      if(modalidadPartida==='especial'&&barco.imagen==='barco_1c.png') conexion.send({tipo:'bomba_desbloqueada',barco:barco.indice});
+    }
+  }
+  conexion.send({tipo:'arma_bomba_resultado',resultados,hundidos,huboImpacto,afectadas});
+  await animarBombaEnTablero('miTablero',data.f,data.c);
+  resultados.forEach(r=>{const el=document.querySelector(`#miTablero .celda:nth-child(${r.f*TAM+r.c+1})`); if(el) el.classList.add(r.tocado?'tocado':'agua');});
+  if(huboImpacto){esMiTurno=false;detenerTemporizador();document.getElementById('log').textContent='💣 ¡La bomba ha alcanzado un barco! El rival conserva el turno.';}
+  else {esMiTurno=true;iniciarTemporizador();document.getElementById('log').textContent='💣 La bomba no ha alcanzado ningún barco. Conservas el turno.';}
+  hundidos.forEach(h=>agregarMensajeChat('hundido-msg',`💥 ¡La bomba ha hundido un barco de ${h.tam} casillas!`));
+  actualizarVista(); comprobarVictoria();
+}
+
+function generarRecorridoBurro() {
+  // Siete rebotes descendentes: cada fila es inferior a la anterior.
+  // Solo se eligen casillas que aún no han sido tocadas por el atacante.
+  const recorrido = [];
+  const filas = [];
+  for (let f = 0; f < TAM; f++) {
+    if (Array.from({length:TAM}, (_,c) => c).some(c => disparosHechos[f][c] === 0)) filas.push(f);
+  }
+  // Elegimos hasta siete filas distintas y las recorremos de arriba hacia abajo.
+  for (let i = filas.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [filas[i], filas[j]] = [filas[j], filas[i]];
+  }
+  const seleccionadas = filas.slice(0, 7).sort((x,y) => x-y);
+  for (const f of seleccionadas) {
+    const columnas = [];
+    for (let c = 0; c < TAM; c++) if (disparosHechos[f][c] === 0) columnas.push(c);
+    if (!columnas.length) continue;
+    const c = columnas[Math.floor(Math.random() * columnas.length)];
+    recorrido.push([f,c]);
+  }
+  return recorrido;
+}
+
+function esperar(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+
+async function animarBurroEnTablero(idTablero, recorrido, resultados = null) {
+  const tablero = document.getElementById(idTablero);
+  if (!tablero || !recorrido || !recorrido.length) return;
+  tablero.classList.add('animando-arma');
+  const img = document.createElement('img');
+  img.className = 'burro-volador';
+  img.src = 'burro.png'; img.alt = 'Burro en ataque';
+  img.onerror = () => { img.style.display = 'none'; };
+  tablero.appendChild(img);
+  const celda = parseFloat(getComputedStyle(tablero).getPropertyValue('--tam-celda')) || 32;
+  const gap = parseFloat(getComputedStyle(tablero).getPropertyValue('--separacion-celda')) || 2;
+  const paso = celda + gap;
+  const duracionTotal = 6000;
+  const tiempoPorPunto = duracionTotal / recorrido.length;
+  const tiempoCaida = Math.round(tiempoPorPunto * 0.42);
+  const tiempoRebote = Math.round(tiempoPorPunto * 0.25);
+  const tiempoAsentado = tiempoPorPunto - tiempoCaida - tiempoRebote;
+
+  // Entra desde arriba, siempre erguido. En cada objetivo baja, rebota
+  // verticalmente y vuelve a caer; nunca gira ni da volteretas.
+  const [fInicial, cInicial] = recorrido[0];
+  img.style.left = `${cInicial * paso - 22}px`;
+  img.style.top = `-${celda * 3}px`;
+  img.style.transform = 'none';
+  await esperar(80);
+
+  for (let i = 0; i < recorrido.length; i++) {
+    const [f,c] = recorrido[i];
+    const x = `${c * paso - 22}px`;
+    const y = `${f * paso - 60}px`;
+    img.style.left = x;
+    img.style.top = y;
+    await esperar(tiempoCaida);
+
+    const target = tablero.children[f * TAM + c];
+    if (target) {
+      target.classList.remove('onda-expansiva');
+      void target.offsetWidth;
+      target.classList.add('onda-expansiva');
+    }
+    // Cada aterrizaje reproduce el sonido correspondiente en ambos jugadores.
+    const resultado = resultados?.find(r => r.f === f && r.c === c);
+    if (resultado && target) {
+      // La marca queda pintada inmediatamente al aterrizar, sin esperar
+      // a que termine el recorrido completo del burro.
+      target.classList.remove('disparar', 'onda-expansiva', 'barco', 'barco-hundido');
+      target.classList.add(resultado.tocado ? 'tocado' : 'agua');
+      if (resultado.tocado) Sonido.impacto();
+      else Sonido.agua();
+    }
+
+    // Rebote recto hacia arriba, manteniendo la imagen vertical.
+    img.style.top = `${f * paso - 86}px`;
+    await esperar(tiempoRebote);
+    img.style.top = y;
+    await esperar(tiempoAsentado);
+  }
+  img.remove();
+  tablero.classList.remove('animando-arma');
+}
+
+async function reproducirBurro() {
+  try { audioBurro.pause(); audioBurro.currentTime = 0; await audioBurro.play(); }
+  catch (e) { console.warn('No se pudo reproducir burro.mp3:', e); }
+}
+
+async function usarBurro(indice) {
+  if (modalidadPartida !== 'especial' || !esMiTurno || !conexion || !partidaIniciada || armaEnUso || ataqueEspecialPendiente) return;
+  if (armasEspeciales[indice] !== 'burro') return;
+  armasEspeciales.splice(indice, 1);
+  armaEnUso = true; ataqueEspecialPendiente = true;
+  document.getElementById('panelArmas').classList.remove('visible');
+  detenerTemporizador();
+  esMiTurno = false;
+  actualizarPanelArmas(); actualizarVista();
+  const recorrido = generarRecorridoBurro();
+  // Enviar primero el recorrido para que ambos clientes arranquen la animación a la vez.
+  conexion.send({ tipo:'arma_burro', recorrido });
+  await Promise.all([animarBurroEnTablero('enemigoTablero', recorrido), reproducirBurro()]);
+  document.getElementById('log').textContent = '🐴 ¡El burro ha entrado en acción!';
+}
+
+function generarRecorridoOveja() {
+  // Diez saltos durante cinco segundos; solo cinco llevan cagarruta/impacto.
+  const recorrido = [];
+  const disponibles = [];
+  for (let f = 0; f < TAM; f++) {
+    for (let c = 0; c < TAM; c++) {
+      if (disparosHechos[f][c] === 0) disponibles.push([f,c]);
+    }
+  }
+  for (let i = disponibles.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [disponibles[i], disponibles[j]] = [disponibles[j], disponibles[i]];
+  }
+  // Cada punto es un salto; el tercer valor indica si suelta cagarruta.
+  disponibles.slice(0, 10).forEach(([f,c], i) => recorrido.push([f,c, i % 2 === 0]));
+  return recorrido;
+}
+
+async function animarOvejaEnTablero(idTablero, recorrido, resultados = null) {
+  const tablero = document.getElementById(idTablero);
+  if (!tablero || !recorrido || !recorrido.length) return;
+  tablero.classList.add('animando-arma');
+  const img = document.createElement('img');
+  img.className = 'oveja-voladora';
+  img.src = 'oveja.png'; img.alt = 'Oveja negra';
+  img.onerror = () => { img.style.display = 'none'; };
+  tablero.appendChild(img);
+  const celda = parseFloat(getComputedStyle(tablero).getPropertyValue('--tam-celda')) || 32;
+  const gap = parseFloat(getComputedStyle(tablero).getPropertyValue('--separacion-celda')) || 2;
+  const paso = celda + gap;
+  const tiempoPorPunto = 5000 / recorrido.length;
+  const mitad = (TAM - 1) * paso;
+  for (let i = 0; i < recorrido.length; i++) {
+    const [f,c] = recorrido[i];
+    const derecha = i % 2 === 0;
+    img.style.transform = derecha ? 'scaleX(-1)' : 'scaleX(1)';
+    img.style.left = `${c * paso - 22}px`;
+    img.style.top = `${f * paso - 60}px`;
+    img.style.top = `${f * paso - 76}px`;
+    await esperar(tiempoPorPunto * 0.55);
+
+    const suelta = recorrido[i][2] !== false;
+    let bola = null;
+    if (suelta) {
+      // Solo cinco de los diez saltos sueltan cagarruta y producen impacto.
+      bola = document.createElement('div');
+      bola.className = 'bolita-oveja';
+      bola.style.left = `${c * paso + celda * 0.35}px`;
+      bola.style.top = `${f * paso - 4}px`;
+      tablero.appendChild(bola);
+      await esperar(tiempoPorPunto * 0.12);
+      const target = tablero.children[f * TAM + c];
+      const resultado = resultados?.find(r => r.f === f && r.c === c);
+      if (resultado && target) {
+        target.classList.remove('disparar', 'onda-expansiva', 'barco', 'barco-hundido');
+        target.classList.add(resultado.tocado ? 'tocado' : 'agua');
+        if (resultado.tocado) Sonido.impacto(); else Sonido.agua();
+      }
+    } else {
+      await esperar(tiempoPorPunto * 0.35);
+    }
+    await esperar(tiempoPorPunto * (suelta ? 0.33 : 0.10));
+    if (bola) bola.remove();
+  }
+  img.remove();
+  tablero.classList.remove('animando-arma');
+}
+
+async function reproducirOveja() {
+  // Evita que dos eventos casi simultáneos reinicien el mismo audio y parezca que suena dos veces.
+  const ahora = Date.now();
+  if (ahora - ultimaReproduccionOveja < 6500) return;
+  ultimaReproduccionOveja = ahora;
+  try { await audioOveja.play(); }
+  catch (e) { console.warn('No se pudo reproducir oveja.mp3:', e); }
+}
+
+async function usarOveja(indice) {
+  if (modalidadPartida !== 'especial' || !esMiTurno || !conexion || !partidaIniciada || armaEnUso || ataqueEspecialPendiente) return;
+  if (armasEspeciales[indice] !== 'oveja') return;
+  armasEspeciales.splice(indice, 1);
+  armaEnUso = true; ataqueEspecialPendiente = true;
+  document.getElementById('panelArmas').classList.remove('visible');
+  detenerTemporizador(); esMiTurno = false;
+  actualizarPanelArmas(); actualizarVista();
+  const recorrido = generarRecorridoOveja();
+  conexion.send({ tipo:'arma_oveja', recorrido });
+  await Promise.all([animarOvejaEnTablero('enemigoTablero', recorrido), reproducirOveja()]);
+  document.getElementById('log').textContent = '🐑 ¡La oveja negra ha entrado en acción!';
+}
+
+async function procesarAtaqueOveja(recorrido) {
+  const resultados = [], hundidos = [];
+  let huboImpacto = false;
+  const unicas = [], vistos = new Set();
+  recorrido.forEach(([f,c,suelta]) => {
+    if (suelta !== false && Number.isInteger(f) && Number.isInteger(c) && f >= 0 && f < TAM && c >= 0 && c < TAM && !vistos.has(`${f},${c}`)) {
+      vistos.add(`${f},${c}`);
+      if (disparosRecibidos[f][c] === 0) unicas.push([f,c]);
+    }
+  });
+  for (const [f,c] of unicas) {
+    const tocado = tableroPropio[f][c] === 1;
+    disparosRecibidos[f][c] = tocado ? 2 : 1;
+    if (tocado) {
+      huboImpacto = true;
+      const barco = buscarBarcoEn(f,c,barcosColocados);
+      if (barco && !barcosHundidosRivalSet.has(barco.indice) && estaBarcoCompletamenteHundido(barco, disparosRecibidos)) {
+        barcosHundidosRivalSet.add(barco.indice); barcosHundidosRival++;
+        const casillas = obtenerCasillas(barco.f, barco.c, barco.tam, barco.horizontal);
+        const adyacentes = obtenerCasillasAdyacentes(barco);
+        adyacentes.forEach(([af,ac]) => { if (disparosRecibidos[af][ac] === 0) disparosRecibidos[af][ac] = 1; });
+        hundidos.push({tam:barco.tam, imagen:barco.imagen, casillas, adyacentes});
+        if (modalidadPartida === 'especial' && barco.imagen === 'barco_1a.png') conexion.send({ tipo:'arma_desbloqueada', barco: barco.indice });
+        if (modalidadPartida === 'especial' && barco.imagen === 'barco_1b.png') conexion.send({ tipo:'oveja_desbloqueada', barco: barco.indice });
+        if (modalidadPartida === 'especial' && barco.imagen === 'barco_1c.png') conexion.send({ tipo:'bomba_desbloqueada', barco: barco.indice });
+      }
+    }
+    resultados.push({f,c,tocado});
+  }
+  conexion.send({ tipo:'arma_oveja_resultado', recorrido, resultados, hundidos, huboImpacto });
+  await animarOvejaEnTablero('miTablero', recorrido, resultados);
+  await reproducirOveja();
+  hundidos.forEach(h => agregarMensajeChat('hundido-msg', `💥 ¡La oveja ha hundido tu barco de ${h.tam} casillas!`));
+  if (huboImpacto) { esMiTurno = false; detenerTemporizador(); document.getElementById('log').textContent = '🐑 ¡La oveja ha acertado! El rival conserva el turno.'; }
+  else { esMiTurno = true; iniciarTemporizador(); document.getElementById('log').textContent = '🐑 La oveja ha fallado. Conservas el turno.'; }
+  actualizarVista(); comprobarVictoria();
+}
+
+async function procesarAtaqueBurro(recorrido) {
+  // Esta máquina es la autoridad: calcula impactos y hundimientos una sola vez.
+  const resultados = [];
+  const hundidos = [];
+  let huboImpacto = false;
+  const unicas = [];
+  const vistos = new Set();
+  recorrido.forEach(([f,c,suelta]) => {
+    if (suelta !== false && Number.isInteger(f) && Number.isInteger(c) && f >= 0 && f < TAM && c >= 0 && c < TAM && !vistos.has(`${f},${c}`)) {
+      vistos.add(`${f},${c}`);
+      if (disparosRecibidos[f][c] === 0) unicas.push([f,c]);
+    }
+  });
+  for (const [f,c] of unicas) {
+    const tocado = tableroPropio[f][c] === 1;
+    disparosRecibidos[f][c] = tocado ? 2 : 1;
+    if (tocado) {
+      huboImpacto = true;
+      const barco = buscarBarcoEn(f,c,barcosColocados);
+      if (barco && !barcosHundidosRivalSet.has(barco.indice) && estaBarcoCompletamenteHundido(barco, disparosRecibidos)) {
+        barcosHundidosRivalSet.add(barco.indice);
+        barcosHundidosRival++;
+        const casillas = obtenerCasillas(barco.f, barco.c, barco.tam, barco.horizontal);
+        const adyacentes = obtenerCasillasAdyacentes(barco);
+        adyacentes.forEach(([af,ac]) => { if (disparosRecibidos[af][ac] === 0) disparosRecibidos[af][ac] = 1; });
+        hundidos.push({tam:barco.tam, imagen:barco.imagen, casillas, adyacentes});
+        if (modalidadPartida === 'especial' && barco.imagen === 'barco_1a.png') conexion.send({ tipo:'arma_desbloqueada', barco: barco.indice });
+        if (modalidadPartida === 'especial' && barco.imagen === 'barco_1b.png') conexion.send({ tipo:'oveja_desbloqueada', barco: barco.indice });
+        if (modalidadPartida === 'especial' && barco.imagen === 'barco_1c.png') conexion.send({ tipo:'bomba_desbloqueada', barco: barco.indice });
+      }
+    }
+    resultados.push({f,c,tocado});
+  }
+  conexion.send({ tipo:'arma_burro_resultado', recorrido, resultados, hundidos, huboImpacto });
+  // El defensor anima sobre su propio tablero y conserva el estado autoritativo de sus barcos.
+  await animarBurroEnTablero('miTablero', recorrido, resultados);
+  await reproducirBurro();
+  hundidos.forEach(h => agregarMensajeChat('hundido-msg', `💥 ¡El burro ha hundido tu barco de ${h.tam} casillas!`));
+  if (huboImpacto) {
+    esMiTurno = false; detenerTemporizador();
+    document.getElementById('log').textContent = '🐴 ¡El burro ha acertado! El rival conserva el turno.';
+  } else {
+    esMiTurno = true; iniciarTemporizador();
+    document.getElementById('log').textContent = '🐴 El burro ha fallado. Conservas el turno.';
+  }
+  actualizarVista(); comprobarVictoria();
+}
+
+function aplicarHundimientosBurro(hundidos, enTableroPropio) {
+  hundidos.forEach(h => {
+    if (enTableroPropio) {
+      h.casillas.forEach(([f,c]) => barcosHundidosMiosSet.add(`${f},${c}`));
+      barcosHundidosMios++;
+      h.adyacentes.forEach(([f,c]) => { if (disparosHechos[f][c] === 0) disparosHechos[f][c] = 1; });
+    } else {
+      const [f,c] = h.casillas[0];
+      h.casillas.forEach(([hf,hc]) => barcosHundidosMiosSet.add(`${hf},${hc}`));
+      barcosHundidosMios++;
+      barcosEnemigosHundidos.push({tam:h.tam, imagen:h.imagen, f, c, horizontal:h.casillas.length < 2 || h.casillas[0][0] === h.casillas[1][0]});
+      h.adyacentes.forEach(([af,ac]) => { if (disparosHechos[af][ac] === 0) disparosHechos[af][ac] = 1; });
+    }
+    agregarMensajeChat('hundido-msg', `💥 ¡El burro ha hundido un barco de ${h.tam} casillas!`);
+  });
+}
+
 function disparar(f, c) {
   if (!esMiTurno || !conexion || !partidaIniciada) return;
   if (disparosHechos[f][c] !== 0) return;
@@ -1165,7 +1764,7 @@ function disparar(f, c) {
   disparosHechos[f][c] = 1; 
   esMiTurno = false; 
   detenerTemporizador(); 
-  actualizarVista(); 
+  actualizarVista(); actualizarPanelArmas();
   document.getElementById('log').textContent = 'Esperando respuesta...';
 }
 
@@ -1207,6 +1806,55 @@ function manejarMensaje(data) {
     rivalNombre = data.nombre; 
     Sonido.conexion(); 
     agregarMensajeChat('sistema', `${rivalNombre} se ha unido a la partida`); 
+    rivalConectado = true;
+    document.getElementById('zonaModalidad').style.display = 'block';
+    document.getElementById('estadoModalidad').textContent = soyHost ? 'Rival conectado. Elige la modalidad.' : 'Conectado. Esperando la propuesta del anfitrión...';
+    document.getElementById('controlesModalidad').style.display = soyHost ? 'block' : 'none';
+  }
+  else if (data.tipo === 'proponer_modalidad') {
+    if (soyHost) return;
+    const modalidad = data.modalidad === 'especial' ? 'especial' : 'clasica';
+    propuestaModalidadPendiente = { modalidad, tamano: 10 };
+    document.getElementById('zonaModalidad').style.display = 'block';
+    document.getElementById('respuestaModalidad').style.display = 'block';
+    document.getElementById('controlesModalidad').style.display = 'none';
+    document.getElementById('estadoModalidad').textContent = 'Propuesta del anfitrión:';
+    document.getElementById('textoPropuesta').textContent = modalidad === 'clasica' ? 'El anfitrión propone: Batalla clásica.' : 'El anfitrión propone: Batalla con armas especiales.';
+  }
+  else if (data.tipo === 'aceptar_modalidad') {
+    if (!soyHost || !propuestaModalidadPendiente) return;
+    if (propuestaModalidadPendiente.modalidad === 'clasica') {
+      aplicarModalidadAceptada(propuestaModalidadPendiente);
+    } else {
+      document.getElementById('estadoModalidad').textContent = 'Modalidad especial aceptada. Ahora elige el tamaño del tablero.';
+      document.getElementById('controlesTamanoSala').style.display = 'block';
+    }
+  }
+  else if (data.tipo === 'proponer_tamano') {
+    if (soyHost) return;
+    const tamano = Number(data.tamano);
+    if (![12, 13, 14].includes(tamano)) return;
+    propuestaModalidadPendiente = { modalidad: 'especial', tamano };
+    document.getElementById('respuestaModalidad').style.display = 'block';
+    document.getElementById('textoPropuesta').textContent = `El anfitrión propone un tablero de ${tamano} × ${tamano}. ¿Aceptas?`;
+    document.getElementById('estadoModalidad').textContent = 'Segunda propuesta: tamaño del tablero.';
+  }
+  else if (data.tipo === 'aceptar_tamano') {
+    if (soyHost && propuestaModalidadPendiente && propuestaModalidadPendiente.modalidad === 'especial') {
+      aplicarModalidadAceptada(propuestaModalidadPendiente);
+    }
+  }
+  else if (data.tipo === 'rechazar_tamano') {
+    if (!soyHost) return;
+    propuestaModalidadPendiente = null;
+    document.getElementById('estadoTamanoSala').textContent = 'El invitado ha rechazado el tamaño. Puedes proponer otro.';
+    document.getElementById('controlesTamanoSala').style.display = 'block';
+  }
+  else if (data.tipo === 'rechazar_modalidad') {
+    if (!soyHost) return;
+    propuestaModalidadPendiente = null;
+    document.getElementById('estadoModalidad').textContent = 'El invitado ha rechazado la modalidad. Habladlo por el chat.';
+    document.getElementById('controlesModalidad').style.display = 'block';
   }
   else if (data.tipo === 'listo') { 
     rivalListo = true; 
@@ -1218,6 +1866,71 @@ function manejarMensaje(data) {
   else if (data.tipo === 'chat') { 
     agregarMensajeChat('rival', data.texto, data.autor); 
   }
+  else if (data.tipo === 'bomba_desbloqueada') {
+    if (modalidadPartida !== 'especial') return;
+    for(let i=0;i<4;i++) armasEspeciales.push('bomba');
+    agregarMensajeChat('sistema', '💣 ¡Has desbloqueado cuatro bombas!');
+    actualizarPanelArmas();
+  }
+  else if (data.tipo === 'arma_bomba') {
+    procesarAtaqueBomba(data);
+  }
+  else if (data.tipo === 'arma_bomba_resultado') {
+    ataqueEspecialPendiente=false; armaEnUso=false;
+    (async()=>{
+      await animarBombaEnTablero('enemigoTablero',data.f,data.c);
+      (data.resultados||[]).forEach(r=>{disparosHechos[r.f][r.c]=r.tocado?2:1;});
+      aplicarHundimientosBurro(data.hundidos||[],false);
+      if(data.huboImpacto){esMiTurno=true;iniciarTemporizador();document.getElementById('log').textContent='💣 ¡La bomba ha acertado! Sigues tirando.';}
+      else{esMiTurno=false;detenerTemporizador();document.getElementById('log').textContent='💣 La bomba ha fallado. Turno del rival.';}
+      actualizarPanelArmas();actualizarVista();comprobarVictoria();
+    })();
+  }
+  else if (data.tipo === 'arma_burro') {
+    procesarAtaqueBurro(data.recorrido);
+  }
+  else if (data.tipo === 'arma_oveja') {
+    procesarAtaqueOveja(data.recorrido);
+  }
+  else if (data.tipo === 'arma_oveja_resultado') {
+    ataqueEspecialPendiente = false; armaEnUso = false;
+    (async () => {
+      await animarOvejaEnTablero('enemigoTablero', data.recorrido, data.resultados);
+      data.resultados.forEach(r => { disparosHechos[r.f][r.c] = r.tocado ? 2 : 1; });
+      aplicarHundimientosBurro(data.hundidos || [], false);
+      if (data.huboImpacto) { esMiTurno = true; iniciarTemporizador(); document.getElementById('log').textContent = '🐑 ¡La oveja ha acertado! Sigues tirando.'; }
+      else { esMiTurno = false; detenerTemporizador(); document.getElementById('log').textContent = '🐑 La oveja ha fallado. Turno del rival.'; }
+      actualizarPanelArmas(); actualizarVista(); comprobarVictoria();
+    })();
+  }
+  else if (data.tipo === 'arma_burro_resultado') {
+    ataqueEspecialPendiente = false; armaEnUso = false;
+    (async () => {
+      await animarBurroEnTablero('enemigoTablero', data.recorrido, data.resultados);
+      data.resultados.forEach(r => { disparosHechos[r.f][r.c] = r.tocado ? 2 : 1; });
+      aplicarHundimientosBurro(data.hundidos || [], false);
+      if (data.huboImpacto) {
+        esMiTurno = true; iniciarTemporizador();
+        document.getElementById('log').textContent = '🐴 ¡El burro ha acertado! Sigues tirando.';
+      } else {
+        esMiTurno = false; detenerTemporizador();
+        document.getElementById('log').textContent = '🐴 El burro ha fallado. Turno del rival.';
+      }
+      actualizarPanelArmas(); actualizarVista(); comprobarVictoria();
+    })();
+  }
+  else if (data.tipo === 'arma_desbloqueada') {
+    if (modalidadPartida !== 'especial') return;
+    armasEspeciales.push('burro');
+    agregarMensajeChat('sistema', '🐴 ¡Has desbloqueado el arma especial: BURRO!');
+    actualizarPanelArmas();
+  }
+  else if (data.tipo === 'oveja_desbloqueada') {
+    if (modalidadPartida !== 'especial') return;
+    armasEspeciales.push('oveja');
+    agregarMensajeChat('sistema', '🐑 ¡Has desbloqueado el arma especial: OVEJA NEGRA!');
+    actualizarPanelArmas();
+  }
   else if (data.tipo === 'disparo') {
     const tocado = tableroPropio[data.f][data.c] === 1; 
     disparosRecibidos[data.f][data.c] = tocado ? 2 : 1;
@@ -1227,6 +1940,11 @@ function manejarMensaje(data) {
         if (estaBarcoCompletamenteHundido(barco, disparosRecibidos)) {
           barcosHundidosRivalSet.add(barco.indice); 
           barcosHundidosRival++; 
+          // Las armas se desbloquean por la ilustración concreta del barco de una casilla.
+          // 1a = burro; 1b = oveja. 1c y 1d quedan reservados.
+          if (modalidadPartida === 'especial' && barco.imagen === 'barco_1a.png') conexion.send({ tipo:'arma_desbloqueada', barco: barco.indice });
+          if (modalidadPartida === 'especial' && barco.imagen === 'barco_1b.png') conexion.send({ tipo:'oveja_desbloqueada', barco: barco.indice });
+        if (modalidadPartida === 'especial' && barco.imagen === 'barco_1c.png') conexion.send({ tipo:'bomba_desbloqueada', barco: barco.indice });
           Sonido.hundido();
           const msg = `💥 ¡${rivalNombre} ha HUNDIDO tu barco de ${barco.tam} casillas!`; 
           agregarMensajeChat('hundido-msg', msg); 
